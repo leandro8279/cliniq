@@ -1,20 +1,29 @@
-import { Controller, Post, Get, Body, Res, Req, UseGuards, HttpStatus, HttpCode, UnauthorizedException } from "@nestjs/common";
-import { ApiTags, ApiOperation, ApiResponse } from "@nestjs/swagger";
-import type { Response, Request } from "express";
+import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Post, Req, Res, UnauthorizedException, UseGuards } from "@nestjs/common";
+import { ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
+
+import { USER_REPOSITORY } from "@/modules/users/domain/repositories/UserRepository.interface";
+
+import { AuthGuard, AuthenticatedRequest } from "@/shared/auth/auth.guard";
+
+import { LoginUseCase } from "../../application/use-cases/Login.use-case";
+import { ForgotPasswordUseCase } from "../../application/use-cases/ForgotPassword.use-case";
+import { ResetPasswordUseCase } from "../../application/use-cases/ResetPassword.use-case";
 import { LoginRequestDto } from "../dtos/LoginRequest.dto";
+import { ForgotPasswordRequestDto } from "../dtos/ForgotPasswordRequest.dto";
+import { ResetPasswordRequestDto } from "../dtos/ResetPasswordRequest.dto";
 import { LoginResponseDoc } from "../dtos/LoginResponse.doc";
 import { MeResponseDoc } from "../dtos/MeResponse.doc";
-import { LoginUseCase } from "../../application/use-cases/Login.use-case";
-import { AuthGuard } from "@/shared/auth/auth.guard";
-import { USER_REPOSITORY } from "@/modules/users/domain/repositories/UserRepository.interface";
+
+import type { Response, Request } from "express";
 import type { IUserRepository } from "@/modules/users/domain/repositories/UserRepository.interface";
-import { Inject } from "@nestjs/common";
 
 @ApiTags("auth")
 @Controller("auth")
 export class AuthController {
   constructor(
     private readonly loginUseCase: LoginUseCase,
+    private readonly forgotPasswordUseCase: ForgotPasswordUseCase,
+    private readonly resetPasswordUseCase: ResetPasswordUseCase,
     @Inject(USER_REPOSITORY)
     private readonly userRepository: IUserRepository,
   ) {}
@@ -39,6 +48,24 @@ export class AuthController {
     return { user: result.user };
   }
 
+  @Post("forgot-password")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: "Solicitar redefinição de senha" })
+  @ApiResponse({ status: 204, description: "Solicitação processada" })
+  async forgotPassword(@Body() dto: ForgotPasswordRequestDto): Promise<void> {
+    await this.forgotPasswordUseCase.execute(dto.email);
+  }
+
+  @Post("reset-password")
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: "Redefinir senha" })
+  @ApiResponse({ status: 200, description: "Senha redefinida com sucesso" })
+  @ApiResponse({ status: 400, description: "TOKEN_INVALID_OR_EXPIRED" })
+  async resetPassword(@Body() dto: ResetPasswordRequestDto): Promise<{ message: string }> {
+    await this.resetPasswordUseCase.execute(dto.token, dto.password);
+    return { message: "Senha redefinida com sucesso" };
+  }
+
   @Post("logout")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: "Encerrar sessão do usuário" })
@@ -53,7 +80,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: "Renovar token de acesso usando o refresh token" })
   @ApiResponse({ status: 200, description: "Token renovado com sucesso" })
-  async refresh(@Req() request: Request, @Res({ passthrough: true }) response: Response): Promise<{ message: string }> {
+  async refresh(@Req() request: Request): Promise<{ message: string }> {
     const refreshToken = request.cookies?.refresh_token;
     if (!refreshToken) {
       throw new UnauthorizedException({ code: "INVALID_REFRESH_TOKEN", message: "Refresh token ausente" });
@@ -65,8 +92,11 @@ export class AuthController {
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: "Obter dados do usuário autenticado" })
   @ApiResponse({ status: 200, description: "Dados retornados com sucesso", type: MeResponseDoc })
-  async me(@Req() request: any): Promise<{ user: { id: string; name: string; role: string; units: string[] } }> {
+  async me(@Req() request: AuthenticatedRequest): Promise<{ user: { id: string; name: string; role: string; units: string[] } }> {
     const userId = request.user?.sub;
+    if (!userId) {
+      throw new UnauthorizedException({ code: "UNAUTHORIZED", message: "Não autorizado" });
+    }
     const user = await this.userRepository.findById(userId);
     if (!user) {
       throw new UnauthorizedException({ code: "USER_NOT_FOUND", message: "Usuário não encontrado" });

@@ -13,6 +13,7 @@ export class UserMapper {
       unitId: raw.unitId,
       isDisabled: raw.isDisabled,
       units: raw.unitsJson ?? [raw.unitId],
+      refreshTokenVersion: raw.refreshTokenVersion,
     });
   }
 
@@ -27,6 +28,7 @@ export class UserMapper {
     entity.unitId = user.getUnitId;
     entity.isDisabled = user.getIsDisabled;
     entity.unitsJson = user.getUnits;
+    entity.refreshTokenVersion = user.getRefreshTokenVersion;
     entity.createdAt = new Date();
     entity.updatedAt = new Date();
     return entity;

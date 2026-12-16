@@ -4,14 +4,26 @@ export class User {
   private readonly id: string;
   private readonly name: string;
   private readonly email: string;
-  private readonly password: string;
+  private password: string;
   private readonly role: string;
   private readonly clinicId: string;
   private readonly unitId: string;
   private readonly isDisabled: boolean;
   private readonly units: string[];
+  private refreshTokenVersion: number;
 
-  constructor(props: { id: string; name: string; email: string; password: string; role: string; clinicId: string; unitId: string; isDisabled?: boolean; units?: string[] }) {
+  constructor(props: {
+    id: string;
+    name: string;
+    email: string;
+    password: string;
+    role: string;
+    clinicId: string;
+    unitId: string;
+    isDisabled?: boolean;
+    units?: string[];
+    refreshTokenVersion?: number;
+  }) {
     this.id = props.id;
     this.name = props.name;
     this.email = props.email;
@@ -21,6 +33,19 @@ export class User {
     this.unitId = props.unitId;
     this.isDisabled = props.isDisabled ?? false;
     this.units = props.units ?? [props.unitId];
+    this.refreshTokenVersion = props.refreshTokenVersion ?? 0;
+  }
+
+  changePassword(newPassword: string): void {
+    this.password = newPassword;
+  }
+
+  incrementRefreshTokenVersion(): void {
+    this.refreshTokenVersion += 1;
+  }
+
+  get getRefreshTokenVersion(): number {
+    return this.refreshTokenVersion;
   }
 
   get getId(): string {
@@ -63,7 +88,18 @@ export class User {
     return new User({ id: randomUUID(), ...props });
   }
 
-  static restore(props: { id: string; name: string; email: string; password: string; role: string; clinicId: string; unitId: string; isDisabled?: boolean; units?: string[] }): User {
+  static restore(props: {
+    id: string;
+    name: string;
+    email: string;
+    password: string;
+    role: string;
+    clinicId: string;
+    unitId: string;
+    isDisabled?: boolean;
+    units?: string[];
+    refreshTokenVersion?: number;
+  }): User {
     return new User(props);
   }
 }

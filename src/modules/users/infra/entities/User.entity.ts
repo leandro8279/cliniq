@@ -34,4 +34,7 @@ export class UserEntity {
 
   @Column({ type: "timestamp with time zone" })
   updatedAt!: Date;
+
+  @Column({ type: "integer", default: 0 })
+  refreshTokenVersion!: number;
 }
