@@ -59,7 +59,7 @@ export class AuthController {
   @ApiOperation({ summary: "Solicitar redefinição de senha" })
   @ApiResponse({ status: 204, description: "Solicitação processada" })
   async forgotPassword(@Body() dto: ForgotPasswordRequestDto): Promise<void> {
-    await this.forgotPasswordUseCase.execute(dto.email);
+    await this.forgotPasswordUseCase.execute(dto);
   }
 
   @Post("reset-password")
@@ -68,8 +68,7 @@ export class AuthController {
   @ApiResponse({ status: 200, description: "Senha redefinida com sucesso" })
   @ApiResponse({ status: 400, description: "TOKEN_INVALID_OR_EXPIRED" })
   async resetPassword(@Body() dto: ResetPasswordRequestDto): Promise<{ message: string }> {
-    await this.resetPasswordUseCase.execute(dto.token, dto.password);
-    return { message: "Senha redefinida com sucesso" };
+    return await this.resetPasswordUseCase.execute({ tokenHash: dto.token, newPassword: dto.password });
   }
 
   @Post("logout")
@@ -120,8 +119,8 @@ export class AuthController {
     if (!userId) {
       throw new UnauthorizedException({ code: "UNAUTHORIZED", message: "Não autorizado" });
     }
-    const units = await this.getUnitsUseCase.execute(userId);
-    return { units };
+    const result = await this.getUnitsUseCase.execute({ userId });
+    return result;
   }
 
   @Put("active-unit")

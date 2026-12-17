@@ -1,12 +1,18 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { USER_REPOSITORY, IUserRepository } from "@/modules/users/domain/repositories/UserRepository.interface";
-import { PASSWORD_RESET_REPOSITORY, IPasswordResetRepository } from "@/modules/auth/domain/repositories/PasswordResetRepository.interface";
+
+import { IPasswordResetRepository, PASSWORD_RESET_REPOSITORY } from "@/modules/auth/domain/repositories/PasswordResetRepository.interface";
+import { IUserRepository, USER_REPOSITORY } from "@/modules/users/domain/repositories/UserRepository.interface";
+
+import { IUseCase } from "@/shared/interfaces/UseCase.interface";
 import { EMAIL_PROVIDER, IEmailProvider } from "@/shared/providers/Email/EmailProvider.interface";
-import { PasswordResetToken } from "../../domain/entities/PasswordResetToken.entity";
+
 import { randomBytes } from "node:crypto";
 
+import { PasswordResetToken } from "../../domain/entities/PasswordResetToken.entity";
+import { ForgotPasswordRequestDto } from "../../presentation/dtos/ForgotPasswordRequest.dto";
+
 @Injectable()
-export class ForgotPasswordUseCase {
+export class ForgotPasswordUseCase implements IUseCase<ForgotPasswordRequestDto, void> {
   constructor(
     @Inject(USER_REPOSITORY)
     private readonly userRepository: IUserRepository,
@@ -16,8 +22,8 @@ export class ForgotPasswordUseCase {
     private readonly emailProvider: IEmailProvider,
   ) {}
 
-  public async execute(email: string): Promise<void> {
-    const user = await this.userRepository.findByEmail(email);
+  public async execute(input: ForgotPasswordRequestDto): Promise<void> {
+    const user = await this.userRepository.findByEmail(input.email);
     if (!user) {
       return; // Do not reveal existence
     }

@@ -6,10 +6,11 @@ import { USER_REPOSITORY } from "@/modules/users/domain/repositories/UserReposit
 import { TOKEN_PROVIDER } from "@/shared/providers/Token/TokenProvider.interface";
 import { HASH_PROVIDER } from "@/shared/providers/Hash/HashProvider.interface";
 import type { IHashProvider } from "@/shared/providers/Hash/HashProvider.interface";
-import type { LoginDTO } from "../dtos/Login.dto";
+import { IUseCase } from "@/shared/interfaces/UseCase.interface";
+import { LoginInput, LoginOutput, toLoginResponse } from "../dtos/Login.dto";
 
 @Injectable()
-export class LoginUseCase {
+export class LoginUseCase implements IUseCase<LoginInput, LoginOutput> {
   constructor(
     @Inject(USER_REPOSITORY)
     private readonly userRepository: IUserRepository,
@@ -19,13 +20,13 @@ export class LoginUseCase {
     private readonly hashProvider: IHashProvider,
   ) {}
 
-  public async execute(data: LoginDTO): Promise<{ accessToken: string; refreshToken: string; user: { id: string; name: string; role: string; units: string[] } }> {
-    const user = await this.userRepository.findByEmail(data.email);
+  public async execute(input: LoginInput): Promise<LoginOutput> {
+    const user = await this.userRepository.findByEmail(input.email);
     if (!user) {
       throw new UnauthorizedException({ code: "INVALID_CREDENTIALS", message: "Credenciais inválidas" });
     }
 
-    const passwordMatch = await this.hashProvider.compareHash(data.password, user.getPassword);
+    const passwordMatch = await this.hashProvider.compareHash(input.password, user.getPassword);
     if (!passwordMatch) {
       throw new UnauthorizedException({ code: "INVALID_CREDENTIALS", message: "Credenciais inválidas" });
     }
@@ -34,10 +35,15 @@ export class LoginUseCase {
       throw new HttpException({ code: "USER_DISABLED", message: "Usuário desativado" }, HttpStatus.UNPROCESSABLE_ENTITY);
     }
 
-    const accessToken = this.tokenProvider.generateAccessToken({ sub: user.getId, clinicId: user.getClinicId, unitId: user.getUnitId, role: user.getRole as Role });
+    const accessToken = this.tokenProvider.generateAccessToken({
+      sub: user.getId,
+      clinicId: user.getClinicId,
+      unitId: user.getUnitId,
+      role: user.getRole as Role,
+    });
 
     const refreshToken = this.tokenProvider.generateRefreshToken({ sub: user.getId });
 
-    return { accessToken, refreshToken, user: { id: user.getId, name: user.getName, role: user.getRole, units: user.getUnits } };
+    return toLoginResponse(accessToken, refreshToken, user);
   }
 }

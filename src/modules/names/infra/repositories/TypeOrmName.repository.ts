@@ -22,10 +22,7 @@ export class TypeOrmNameRepository implements INameRepository {
   }
 
   async findByName({ clinicId, unitId }: Tenant, name: string): Promise<Name | null> {
-    const row = await this.repository
-      .createQueryBuilder("n")
-      .where("n.clinicId = :clinicId AND n.unitId = :unitId AND lower(n.name) = lower(:name)", { clinicId, unitId, name })
-      .getOne();
+    const row = await this.repository.createQueryBuilder("n").where("n.clinicId = :clinicId AND n.unitId = :unitId AND lower(n.name) = lower(:name)", { clinicId, unitId, name }).getOne();
     return row ? NameMapper.toDomain(row) : null;
   }
 

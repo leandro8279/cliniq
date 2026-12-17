@@ -1,5 +1,16 @@
 import { Body, Controller, Inject, Post, UseGuards } from "@nestjs/common";
-import { ApiBadRequestResponse, ApiConflictResponse, ApiCookieAuth, ApiCreatedResponse, ApiExtraModels, ApiForbiddenResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse, getSchemaPath } from "@nestjs/swagger";
+import {
+  ApiBadRequestResponse,
+  ApiConflictResponse,
+  ApiCookieAuth,
+  ApiCreatedResponse,
+  ApiExtraModels,
+  ApiForbiddenResponse,
+  ApiOperation,
+  ApiTags,
+  ApiUnauthorizedResponse,
+  getSchemaPath,
+} from "@nestjs/swagger";
 
 import { CreateNameDTO } from "@/modules/names/application/dtos/CreateName.dto";
 import { NameResponseDTO } from "@/modules/names/application/dtos/NameResponse.dto";

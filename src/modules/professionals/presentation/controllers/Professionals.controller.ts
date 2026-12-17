@@ -1,35 +1,51 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query, UseGuards } from "@nestjs/common";
-import { ApiTags, ApiOperation, ApiResponse } from "@nestjs/swagger";
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Put, Query, UseGuards } from "@nestjs/common";
+import { ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
+
+import { ListProfessionalsDTO } from "@/modules/professionals/application/dtos/ListProfessionals.dto";
+import { UpdateProfessionalUseCase } from "@/modules/professionals/application/use-cases/UpdateProfessional.use-case";
+import { Professional } from "@/modules/professionals/domain/entities/Professional.entity";
+import { ProfessionalResponseDTO, toProfessionalResponse } from "@/modules/professionals/application/dtos/ProfessionalResponse.dto";
+import { CreateProfessionalRequestDto } from "@/modules/professionals/presentation/dtos/CreateProfessionalRequest.dto";
+import { UpdateProfessionalRequestDto } from "@/modules/professionals/presentation/dtos/UpdateProfessionalRequest.dto";
+
 import { AuthGuard } from "@/shared/auth/auth.guard";
-import { ListProfessionalsUseCase } from "../application/use-cases/ListProfessionals.use-case";
-import { CreateProfessionalUseCase } from "../application/use-cases/CreateProfessional.use-case";
-import { CreateProfessionalRequestDto } from "../dtos/CreateProfessionalRequest.dto";
 import { CurrentTenant } from "@/shared/auth/current-tenant.decorator";
-import { ITenant } from "@/shared/types/Tenant.types";
+import { IUseCase } from "@/shared/interfaces/UseCase.interface";
+import { Tenant } from "@/shared/types/Tenant.types";
 
 @ApiTags("professionals")
 @Controller("professionals")
 export class ProfessionalsController {
   constructor(
-    private readonly listProfessionalsUseCase: ListProfessionalsUseCase,
-    private readonly createProfessionalUseCase: CreateProfessionalUseCase,
+    private readonly listProfessionalsUseCase: IUseCase<ListProfessionalsDTO, Professional[]>,
+    private readonly createProfessionalUseCase: IUseCase<CreateProfessionalRequestDto & { clinicId: string }, Professional>,
+    private readonly updateProfessionalUseCase: UpdateProfessionalUseCase,
   ) {}
 
   @Get()
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: "Listar profissionais" })
-  async list(@CurrentTenant() tenant: ITenant, @Query("search") search?: string, @Query("specialty") specialty?: string, @Query("active") active?: string) {
+  @ApiResponse({ type: [ProfessionalResponseDTO] })
+  async list(@CurrentTenant() tenant: Tenant, @Query("search") search?: string, @Query("specialty") specialty?: string, @Query("active") active?: string) {
     const isActive = active !== undefined ? active === "true" : undefined;
     const professionals = await this.listProfessionalsUseCase.execute({ clinicId: tenant.clinicId, search, specialty, active: isActive });
-    return { data: professionals };
+    return { data: professionals.map(toProfessionalResponse) };
   }
 
   @Post()
   @UseGuards(AuthGuard)
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: "Criar novo profissional" })
-  async create(@CurrentTenant() tenant: ITenant, @Body() dto: CreateProfessionalRequestDto) {
+  async create(@CurrentTenant() tenant: Tenant, @Body() dto: CreateProfessionalRequestDto) {
     const professional = await this.createProfessionalUseCase.execute({ ...dto, clinicId: tenant.clinicId });
+    return { data: professional };
+  }
+
+  @Put(":id")
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: "Atualizar profissional" })
+  async update(@CurrentTenant() tenant: Tenant, @Param("id") id: string, @Body() dto: UpdateProfessionalRequestDto) {
+    const professional = await this.updateProfessionalUseCase.execute({ id, clinicId: tenant.clinicId, ...dto });
     return { data: professional };
   }
 }

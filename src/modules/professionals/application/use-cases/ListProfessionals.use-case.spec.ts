@@ -30,6 +30,10 @@ class InMemoryProfessionalRepository implements IProfessionalRepository {
     });
   }
 
+  async findByCouncil(props: { council: string; uf: string; number: string; clinicId: string }): Promise<Professional | null> {
+    return this.items.find((item) => item.getCouncil === props.council && item.getUf === props.uf && item.getNumber === props.number && item.getClinicId === props.clinicId) ?? null;
+  }
+
   async countFutureAppointments(professionalId: string): Promise<number> {
     return 0;
   }
@@ -45,8 +49,24 @@ describe("ListProfessionalsUseCase", () => {
   });
 
   it("deve listar profissionais da clínica", async () => {
-    const prof1 = Professional.create({ name: "Dr. João", email: "joao@example.com", specialties: ["Cardio"], services: ["Consulta"], clinicId: "clinic-1", unitId: "unit-1" });
-    const prof2 = Professional.create({ name: "Dr. Maria", email: "maria@example.com", specialties: ["Pediatria"], services: ["Consulta"], clinicId: "clinic-1", unitId: "unit-1" });
+    const prof1 = Professional.create({
+      name: "Dr. João",
+      email: "joao@example.com",
+      specialties: ["Cardio"],
+      services: ["Consulta"],
+      professionalServices: [],
+      clinicId: "clinic-1",
+      unitId: "unit-1",
+    });
+    const prof2 = Professional.create({
+      name: "Dr. Maria",
+      email: "maria@example.com",
+      specialties: ["Pediatria"],
+      services: ["Consulta"],
+      professionalServices: [],
+      clinicId: "clinic-1",
+      unitId: "unit-1",
+    });
     await repository.save(prof1);
     await repository.save(prof2);
 

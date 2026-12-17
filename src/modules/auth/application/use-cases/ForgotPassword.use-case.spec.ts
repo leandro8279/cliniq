@@ -59,7 +59,7 @@ describe("ForgotPasswordUseCase", () => {
   });
 
   it("não deve enviar e-mail se o usuário não existir", async () => {
-    await useCase.execute("nao-existe@exemplo.com");
+    await useCase.execute({ email: "nao-existe@exemplo.com" });
     expect(emailProvider.sentEmails).toHaveLength(0);
   });
 
@@ -67,7 +67,7 @@ describe("ForgotPasswordUseCase", () => {
     const user = User.create({ name: "João", email: "joao@exemplo.com", password: "password123", role: "admin", clinicId: "clinic-1", unitId: "unit-1" });
     await userRepository.save(user);
 
-    await useCase.execute("joao@exemplo.com");
+    await useCase.execute({ email: "joao@exemplo.com" });
 
     expect(emailProvider.sentEmails).toHaveLength(1);
     expect(emailProvider.sentEmails[0].to).toBe("joao@exemplo.com");
@@ -79,8 +79,8 @@ describe("ForgotPasswordUseCase", () => {
     const user = User.create({ name: "João", email: "joao@exemplo.com", password: "password123", role: "admin", clinicId: "clinic-1", unitId: "unit-1" });
     await userRepository.save(user);
 
-    await useCase.execute("joao@exemplo.com");
-    await useCase.execute("joao@exemplo.com");
+    await useCase.execute({ email: "joao@exemplo.com" });
+    await useCase.execute({ email: "joao@exemplo.com" });
 
     expect(passwordResetRepository.tokens).toHaveLength(1);
     expect(passwordResetRepository.tokens[0].getUserId).toBe(user.getId);

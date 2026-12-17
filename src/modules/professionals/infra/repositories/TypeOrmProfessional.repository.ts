@@ -14,13 +14,19 @@ export class TypeOrmProfessionalRepository implements IProfessionalRepository {
   ) {}
 
   async findById(id: string): Promise<Professional | null> {
-    const entity = await this.repository.findOne({ where: { id } });
+    const entity = await this.repository.findOne({ where: { id }, relations: { professionalServices: true } });
     if (!entity) return null;
     return ProfessionalMapper.toDomain(entity);
   }
 
   async findByEmail(email: string): Promise<Professional | null> {
-    const entity = await this.repository.findOne({ where: { email } });
+    const entity = await this.repository.findOne({ where: { email }, relations: { professionalServices: true } });
+    if (!entity) return null;
+    return ProfessionalMapper.toDomain(entity);
+  }
+
+  async findByCouncil(props: { council: string; uf: string; number: string; clinicId: string }): Promise<Professional | null> {
+    const entity = await this.repository.findOne({ where: { council: props.council, uf: props.uf, number: props.number, clinicId: props.clinicId }, relations: { professionalServices: true } });
     if (!entity) return null;
     return ProfessionalMapper.toDomain(entity);
   }

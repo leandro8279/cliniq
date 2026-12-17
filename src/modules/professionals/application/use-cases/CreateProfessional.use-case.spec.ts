@@ -14,6 +14,10 @@ class InMemoryProfessionalRepository implements IProfessionalRepository {
     return this.items.find((item) => item.getEmail === email) ?? null;
   }
 
+  async findByCouncil(props: { council: string; uf: string; number: string; clinicId: string }): Promise<Professional | null> {
+    return this.items.find((item) => item.getCouncil === props.council && item.getUf === props.uf && item.getNumber === props.number && item.getClinicId === props.clinicId) ?? null;
+  }
+
   async save(professional: Professional): Promise<void> {
     const index = this.items.findIndex((item) => item.getId === professional.getId);
     if (index >= 0) this.items[index] = professional;
@@ -39,7 +43,7 @@ describe("CreateProfessionalUseCase", () => {
   });
 
   it("deve criar um novo profissional com sucesso", async () => {
-    const props = { name: "Dr. Carlos", email: "carlos@example.com", specialties: ["Geral"], services: ["Consulta"], clinicId: "clinic-1", unitId: "unit-1" };
+    const props = { name: "Dr. Carlos", email: "carlos@example.com", specialties: ["Geral"], services: ["Consulta"], professionalServices: [], clinicId: "clinic-1", unitId: "unit-1" };
 
     const professional = await useCase.execute(props);
 

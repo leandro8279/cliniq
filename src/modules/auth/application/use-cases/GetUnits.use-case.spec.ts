@@ -35,12 +35,12 @@ describe("GetUnitsUseCase", () => {
     const user = User.create({ name: "João Silva", email: "joao@example.com", password: "hash", role: "admin", clinicId: "clinic-1", unitId: "unit-1", units: ["unit-1", "unit-2"] });
     await userRepository.save(user);
 
-    const units = await useCase.execute(user.getId);
+    const result = await useCase.execute({ userId: user.getId });
 
-    expect(units).toEqual(["unit-1", "unit-2"]);
+    expect(result.units).toEqual(["unit-1", "unit-2"]);
   });
 
   it("deve lançar UnauthorizedException se o usuário não for encontrado", async () => {
-    await expect(useCase.execute("non-existent-id")).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(useCase.execute({ userId: "non-existent-id" })).rejects.toBeInstanceOf(UnauthorizedException);
   });
 });

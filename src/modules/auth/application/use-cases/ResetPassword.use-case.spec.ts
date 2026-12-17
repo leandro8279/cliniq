@@ -63,11 +63,11 @@ describe("ResetPasswordUseCase", () => {
   });
 
   it("deve validar a complexidade da senha", async () => {
-    await expect(useCase.execute("token", "123")).rejects.toBeInstanceOf(BadRequestException);
+    await expect(useCase.execute({ tokenHash: "token", newPassword: "123" })).rejects.toBeInstanceOf(BadRequestException);
   });
 
   it("deve falhar se o token for inválido ou expirado", async () => {
-    await expect(useCase.execute("invalid-token", "Senha1234")).rejects.toBeInstanceOf(BadRequestException);
+    await expect(useCase.execute({ tokenHash: "invalid-token", newPassword: "Senha1234" })).rejects.toBeInstanceOf(BadRequestException);
   });
 
   it("deve redefinir a senha com sucesso", async () => {
@@ -77,7 +77,7 @@ describe("ResetPasswordUseCase", () => {
     const token = PasswordResetToken.create({ tokenHash: "valid-token", userId: user.getId, expiresAt: new Date(Date.now() + 60 * 60 * 1000) });
     await passwordResetRepository.save(token);
 
-    await useCase.execute("valid-token", "Senha1234");
+    await useCase.execute({ tokenHash: "valid-token", newPassword: "Senha1234" });
 
     const updatedUser = await userRepository.findById(user.getId);
     expect(updatedUser?.getPassword).toBe("hashed_Senha1234");

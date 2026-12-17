@@ -1,8 +1,11 @@
 import { ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+
 import { IProfessionalRepository, PROFESSIONAL_REPOSITORY } from "@/modules/professionals/domain/repositories/ProfessionalRepository.interface";
 
+import { IUseCase } from "@/shared/interfaces/UseCase.interface";
+
 @Injectable()
-export class InactivateProfessionalUseCase {
+export class InactivateProfessionalUseCase implements IUseCase<string, void> {
   constructor(
     @Inject(PROFESSIONAL_REPOSITORY)
     private readonly professionalRepository: IProfessionalRepository,
