@@ -1,3 +1,4 @@
+import { beforeEach, describe, expect, it } from "vitest";
 import { UnauthorizedException, HttpException, HttpStatus } from "@nestjs/common";
 import { SetActiveUnitUseCase } from "@/modules/auth/application/use-cases/SetActiveUnit.use-case";
 import { User } from "@/modules/users/domain/entities/User.entity";

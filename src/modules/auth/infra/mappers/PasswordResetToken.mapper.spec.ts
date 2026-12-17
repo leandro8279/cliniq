@@ -23,13 +23,7 @@ describe("PasswordResetTokenMapper", () => {
   });
 
   it("deve mapear PasswordResetToken para PasswordResetTokenEntity (toPersistence)", () => {
-    const domain = PasswordResetToken.restore({
-      id: "1",
-      tokenHash: "hash",
-      userId: "u1",
-      expiresAt: new Date(),
-      createdAt: new Date(),
-    });
+    const domain = PasswordResetToken.restore({ id: "1", tokenHash: "hash", userId: "u1", expiresAt: new Date(), createdAt: new Date() });
 
     const entity = PasswordResetTokenMapper.toPersistence(domain);
 
