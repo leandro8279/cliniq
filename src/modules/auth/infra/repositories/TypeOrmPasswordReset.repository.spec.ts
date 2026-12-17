@@ -18,7 +18,7 @@ describe('TypeOrmPasswordResetRepository', () => {
   });
 
   it('deve salvar um token', async () => {
-    const token = new PasswordResetToken({ userId: 'u1', tokenHash: 'hash', expiresAt: new Date() });
+    const token = PasswordResetToken.create({ userId: 'u1', tokenHash: 'hash', expiresAt: new Date() });
 
     await repository.save(token);
 
