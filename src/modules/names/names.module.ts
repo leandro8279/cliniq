@@ -7,12 +7,12 @@ import { NameEntity } from "@/modules/names/infra/entities/Name.entity";
 import { TypeOrmNameRepository } from "@/modules/names/infra/repositories/TypeOrmName.repository";
 import { NameController } from "@/modules/names/presentation/controllers/Name.controller";
 
-import { TokenProvider } from "@/shared/providers/Token/TokenProvider.module";
+import { TokenProviderModule } from "@/shared/providers/Token/TokenProvider.module";
 
 import { DataSource } from "typeorm";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([NameEntity]), TokenProvider],
+  imports: [TypeOrmModule.forFeature([NameEntity]), TokenProviderModule],
   controllers: [NameController],
   providers: [
     { provide: NAME_REPOSITORY, useFactory: (dataSource: DataSource) => new TypeOrmNameRepository(dataSource), inject: [DataSource] },

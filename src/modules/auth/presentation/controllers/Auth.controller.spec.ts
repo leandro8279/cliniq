@@ -16,11 +16,11 @@ describe("AuthController", () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [AuthController],
       providers: [
-        { provide: LoginUseCase, useValue: {} },
-        { provide: ForgotPasswordUseCase, useValue: {} },
-        { provide: ResetPasswordUseCase, useValue: {} },
-        { provide: GetUnitsUseCase, useValue: {} },
-        { provide: SetActiveUnitUseCase, useValue: {} },
+        { provide: LoginUseCase, useValue: { execute: () => Promise.resolve({ accessToken: 'a', refreshToken: 'r', user: {} }) } },
+        { provide: ForgotPasswordUseCase, useValue: { execute: () => Promise.resolve() } },
+        { provide: ResetPasswordUseCase, useValue: { execute: () => Promise.resolve({ message: 'a' }) } },
+        { provide: GetUnitsUseCase, useValue: { execute: () => Promise.resolve({ units: [] }) } },
+        { provide: SetActiveUnitUseCase, useValue: { execute: () => Promise.resolve({ accessToken: 'a' }) } },
         { provide: USER_REPOSITORY, useValue: {} },
       ],
     })

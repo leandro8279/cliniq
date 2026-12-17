@@ -16,4 +16,4 @@ import { TOKEN_PROVIDER } from "@/shared/providers/Token/TokenProvider.interface
   ],
   exports: [TOKEN_PROVIDER],
 })
-export class TokenProvider {}
+export class TokenProviderModule {}

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Put, Req, Res, UnauthorizedException, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Post, Put, Req, Res, UnauthorizedException, UseGuards } from "@nestjs/common";
 import { ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 
 import { GetUnitsInput, GetUnitsOutput } from "@/modules/auth/application/dtos/GetUnits.dto";
@@ -12,22 +12,34 @@ import { LoginResponseDoc } from "@/modules/auth/presentation/dtos/LoginResponse
 import { MeResponseDoc } from "@/modules/auth/presentation/dtos/MeResponse.doc";
 import { ResetPasswordRequestDto } from "@/modules/auth/presentation/dtos/ResetPasswordRequest.dto";
 import { SetActiveUnitRequestDto } from "@/modules/auth/presentation/dtos/SetActiveUnitRequest.dto";
+import { USER_REPOSITORY } from "@/modules/users/domain/repositories/UserRepository.interface";
 
 import { AuthenticatedRequest, AuthGuard } from "@/shared/auth/auth.guard";
 import { IUseCase } from "@/shared/interfaces/UseCase.interface";
 
-import type { Response, Request } from "express";
-import type { IUserRepository } from "@/modules/users/domain/repositories/UserRepository.interface";
+import { ForgotPasswordUseCase } from "../../application/use-cases/ForgotPassword.use-case";
+import { GetUnitsUseCase } from "../../application/use-cases/GetUnits.use-case";
+import { LoginUseCase } from "../../application/use-cases/Login.use-case";
+import { ResetPasswordUseCase } from "../../application/use-cases/ResetPassword.use-case";
+import { SetActiveUnitUseCase } from "../../application/use-cases/SetActiveUnit.use-case";
 
+import type { IUserRepository } from "@/modules/users/domain/repositories/UserRepository.interface";
+import type { Response, Request } from "express";
 @ApiTags("auth")
 @Controller("auth")
 export class AuthController {
   constructor(
+    @Inject(LoginUseCase)
     private readonly loginUseCase: IUseCase<LoginInput, LoginOutput>,
+    @Inject(ForgotPasswordUseCase)
     private readonly forgotPasswordUseCase: IUseCase<ForgotPasswordRequestDto, void>,
+    @Inject(ResetPasswordUseCase)
     private readonly resetPasswordUseCase: IUseCase<ResetPasswordInput, ResetPasswordOutput>,
+    @Inject(GetUnitsUseCase)
     private readonly getUnitsUseCase: IUseCase<GetUnitsInput, GetUnitsOutput>,
+    @Inject(SetActiveUnitUseCase)
     private readonly setActiveUnitUseCase: IUseCase<SetActiveUnitInput, SetActiveUnitOutput>,
+    @Inject(USER_REPOSITORY)
     private readonly userRepository: IUserRepository,
   ) {}
 
