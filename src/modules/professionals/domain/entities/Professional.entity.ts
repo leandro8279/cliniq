@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { Tenant } from "@/shared/types/Tenant.types";
 
 export interface ProfessionalService {
   serviceId: string;
@@ -6,123 +7,138 @@ export interface ProfessionalService {
   price?: number;
 }
 
+export interface ProfessionalProps extends Tenant {
+  id: string;
+  name: string;
+  email: string;
+  color?: string;
+  council?: string;
+  uf?: string;
+  number?: string;
+  specialties: string[];
+  services: string[];
+  professionalServices: ProfessionalService[];
+  isDisabled: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export class Professional {
-  private readonly id: string;
-  private readonly name: string;
-  private readonly email: string;
-  private readonly color?: string;
-  private readonly council?: string;
-  private readonly uf?: string;
-  private readonly number?: string;
-  private readonly specialties: string[];
-  private readonly services: string[];
-  private readonly professionalServices: ProfessionalService[];
-  private readonly clinicId: string;
-  private readonly unitId: string;
-  private readonly isDisabled: boolean;
+  private constructor(private readonly props: ProfessionalProps) {}
 
-  constructor(props: {
-    id: string;
-    name: string;
-    email: string;
-    color?: string;
-    council?: string;
-    uf?: string;
-    number?: string;
-    specialties: string[];
-    services: string[];
-    professionalServices: ProfessionalService[];
-    clinicId: string;
-    unitId: string;
-    isDisabled?: boolean;
-  }) {
-    this.id = props.id;
-    this.name = props.name;
-    this.email = props.email;
-    this.color = props.color;
-    this.council = props.council;
-    this.uf = props.uf;
-    this.number = props.number;
-    this.specialties = props.specialties;
-    this.services = props.services;
-    this.professionalServices = props.professionalServices;
-    this.clinicId = props.clinicId;
-    this.unitId = props.unitId;
-    this.isDisabled = props.isDisabled ?? false;
+  static create(
+    input: Tenant & {
+      name: string;
+      email: string;
+      color?: string;
+      council?: string;
+      uf?: string;
+      number?: string;
+      specialties: string[];
+      services: string[];
+      professionalServices: ProfessionalService[];
+    },
+  ): Professional {
+    const now = new Date();
+    return new Professional({
+      id: randomUUID(),
+      clinicId: input.clinicId,
+      unitId: input.unitId,
+      name: input.name.trim(),
+      email: input.email.trim().toLowerCase(),
+      color: input.color,
+      council: input.council,
+      uf: input.uf ? input.uf.toUpperCase() : undefined,
+      number: input.number,
+      specialties: input.specialties,
+      services: input.services,
+      professionalServices: input.professionalServices,
+      isDisabled: false,
+      createdAt: now,
+      updatedAt: now,
+    });
   }
 
-  get getId(): string {
-    return this.id;
-  }
-  get getName(): string {
-    return this.name;
-  }
-  get getEmail(): string {
-    return this.email;
-  }
-  get getColor(): string | undefined {
-    return this.color;
-  }
-  get getCouncil(): string | undefined {
-    return this.council;
-  }
-  get getUf(): string | undefined {
-    return this.uf;
-  }
-  get getNumber(): string | undefined {
-    return this.number;
-  }
-  get getSpecialties(): string[] {
-    return this.specialties;
-  }
-  get getServices(): string[] {
-    return this.services;
-  }
-  get getProfessionalServices(): ProfessionalService[] {
-    return this.professionalServices;
-  }
-  get getClinicId(): string {
-    return this.clinicId;
-  }
-  get getUnitId(): string {
-    return this.unitId;
-  }
-  get getIsDisabled(): boolean {
-    return this.isDisabled;
-  }
-
-  static create(props: {
-    name: string;
-    email: string;
-    color?: string;
-    council?: string;
-    uf?: string;
-    number?: string;
-    specialties: string[];
-    services: string[];
-    professionalServices: ProfessionalService[];
-    clinicId: string;
-    unitId: string;
-    isDisabled?: boolean;
-  }): Professional {
-    return new Professional({ id: randomUUID(), ...props });
-  }
-
-  static restore(props: {
-    id: string;
-    name: string;
-    email: string;
-    color?: string;
-    council?: string;
-    uf?: string;
-    number?: string;
-    specialties: string[];
-    services: string[];
-    professionalServices: ProfessionalService[];
-    clinicId: string;
-    unitId: string;
-    isDisabled?: boolean;
-  }): Professional {
+  static restore(props: ProfessionalProps): Professional {
     return new Professional(props);
+  }
+
+  update(input: {
+    name?: string;
+    email?: string;
+    color?: string;
+    council?: string;
+    uf?: string;
+    number?: string;
+    specialties?: string[];
+    services?: string[];
+    professionalServices?: ProfessionalService[];
+  }): void {
+    if (input.name !== undefined) this.props.name = input.name.trim();
+    if (input.email !== undefined) this.props.email = input.email.trim().toLowerCase();
+    if (input.color !== undefined) this.props.color = input.color;
+    if (input.council !== undefined) this.props.council = input.council;
+    if (input.uf !== undefined) this.props.uf = input.uf.toUpperCase();
+    if (input.number !== undefined) this.props.number = input.number;
+    if (input.specialties !== undefined) this.props.specialties = input.specialties;
+    if (input.services !== undefined) this.props.services = input.services;
+    if (input.professionalServices !== undefined) this.props.professionalServices = input.professionalServices;
+    this.props.updatedAt = new Date();
+  }
+
+  activate(): void {
+    this.props.isDisabled = false;
+    this.props.updatedAt = new Date();
+  }
+
+  inactivate(): void {
+    this.props.isDisabled = true;
+    this.props.updatedAt = new Date();
+  }
+
+  get id() {
+    return this.props.id;
+  }
+  get clinicId() {
+    return this.props.clinicId;
+  }
+  get unitId() {
+    return this.props.unitId;
+  }
+  get name() {
+    return this.props.name;
+  }
+  get email() {
+    return this.props.email;
+  }
+  get color() {
+    return this.props.color;
+  }
+  get council() {
+    return this.props.council;
+  }
+  get uf() {
+    return this.props.uf;
+  }
+  get number() {
+    return this.props.number;
+  }
+  get specialties() {
+    return this.props.specialties;
+  }
+  get services() {
+    return this.props.services;
+  }
+  get professionalServices() {
+    return this.props.professionalServices;
+  }
+  get isDisabled() {
+    return this.props.isDisabled;
+  }
+  get createdAt() {
+    return this.props.createdAt;
+  }
+  get updatedAt() {
+    return this.props.updatedAt;
   }
 }

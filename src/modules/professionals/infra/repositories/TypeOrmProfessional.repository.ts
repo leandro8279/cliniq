@@ -4,6 +4,7 @@ import { ProfessionalEntity } from "@/modules/professionals/infra/entities/Profe
 import { ProfessionalMapper } from "@/modules/professionals/infra/mappers/Professional.mapper";
 
 import { DataSource, Repository } from "typeorm";
+import { Tenant } from "@/shared/types/Tenant.types";
 
 export class TypeOrmProfessionalRepository implements IProfessionalRepository {
   private readonly repository: Repository<ProfessionalEntity>;
@@ -12,20 +13,23 @@ export class TypeOrmProfessionalRepository implements IProfessionalRepository {
     this.repository = dataSource.getRepository(ProfessionalEntity);
   }
 
-  async findById(id: string): Promise<Professional | null> {
-    const entity = await this.repository.findOne({ where: { id }, relations: { professionalServices: true } });
+  async findById(tenant: Tenant, id: string): Promise<Professional | null> {
+    const entity = await this.repository.findOne({ where: { id, clinicId: tenant.clinicId, unitId: tenant.unitId }, relations: { professionalServices: true } });
     if (!entity) return null;
     return ProfessionalMapper.toDomain(entity);
   }
 
-  async findByEmail(email: string): Promise<Professional | null> {
-    const entity = await this.repository.findOne({ where: { email }, relations: { professionalServices: true } });
+  async findByEmail(tenant: Tenant, email: string): Promise<Professional | null> {
+    const entity = await this.repository.findOne({ where: { email, clinicId: tenant.clinicId, unitId: tenant.unitId }, relations: { professionalServices: true } });
     if (!entity) return null;
     return ProfessionalMapper.toDomain(entity);
   }
 
-  async findByCouncil(props: { council: string; uf: string; number: string; clinicId: string }): Promise<Professional | null> {
-    const entity = await this.repository.findOne({ where: { council: props.council, uf: props.uf, number: props.number, clinicId: props.clinicId }, relations: { professionalServices: true } });
+  async findByCouncil(tenant: Tenant, props: { council: string; uf: string; number: string }): Promise<Professional | null> {
+    const entity = await this.repository.findOne({
+      where: { council: props.council, uf: props.uf, number: props.number, clinicId: tenant.clinicId, unitId: tenant.unitId },
+      relations: { professionalServices: true },
+    });
     if (!entity) return null;
     return ProfessionalMapper.toDomain(entity);
   }
@@ -35,8 +39,11 @@ export class TypeOrmProfessionalRepository implements IProfessionalRepository {
     await this.repository.save(entity);
   }
 
-  async list(props: { clinicId: string; search?: string; specialty?: string; active?: boolean }): Promise<Professional[]> {
-    const query = this.repository.createQueryBuilder("professional").where("professional.clinicId = :clinicId", { clinicId: props.clinicId });
+  async list(tenant: Tenant, props: { search?: string; specialty?: string; active?: boolean }): Promise<Professional[]> {
+    const query = this.repository
+      .createQueryBuilder("professional")
+      .where("professional.clinicId = :clinicId", { clinicId: tenant.clinicId })
+      .andWhere("professional.unitId = :unitId", { unitId: tenant.unitId });
 
     if (props.search) {
       query.andWhere("professional.name ILIKE :search", { search: `%${props.search}%` });
@@ -52,9 +59,8 @@ export class TypeOrmProfessionalRepository implements IProfessionalRepository {
     return entities.map(ProfessionalMapper.toDomain);
   }
 
-  async countFutureAppointments(professionalId: string): Promise<number> {
-    // This requires access to appointments module, which I don't have implemented yet.
-    // Assuming a placeholder for now.
+  async countFutureAppointments(tenant: Tenant, professionalId: string): Promise<number> {
+    // This requires access to appointments module. Placeholder.
     return 0;
   }
 }

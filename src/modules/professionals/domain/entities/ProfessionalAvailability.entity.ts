@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { Tenant } from "@/shared/types/Tenant.types";
 
 export interface AvailabilityInterval {
   start: string; // HH:mm
@@ -11,47 +12,64 @@ export interface AvailabilityDay {
   intervals: AvailabilityInterval[];
 }
 
+export interface ProfessionalAvailabilityProps extends Tenant {
+  id: string;
+  professionalId: string;
+  slotMinutes: number;
+  days: AvailabilityDay[];
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export class ProfessionalAvailability {
-  private readonly id: string;
-  private readonly professionalId: string;
-  private readonly slotMinutes: number;
-  private readonly days: AvailabilityDay[];
-  private readonly clinicId: string;
-  private readonly unitId: string;
+  private constructor(private readonly props: ProfessionalAvailabilityProps) {}
 
-  constructor(props: { id: string; professionalId: string; slotMinutes: number; days: AvailabilityDay[]; clinicId: string; unitId: string }) {
-    this.id = props.id;
-    this.professionalId = props.professionalId;
-    this.slotMinutes = props.slotMinutes;
-    this.days = props.days;
-    this.clinicId = props.clinicId;
-    this.unitId = props.unitId;
-  }
-
-  get getId(): string {
-    return this.id;
-  }
-  get getProfessionalId(): string {
-    return this.professionalId;
-  }
-  get getSlotMinutes(): number {
-    return this.slotMinutes;
-  }
-  get getDays(): AvailabilityDay[] {
-    return this.days;
-  }
-  get getClinicId(): string {
-    return this.clinicId;
-  }
-  get getUnitId(): string {
-    return this.unitId;
+  static create(input: Tenant & { professionalId: string; slotMinutes: number; days: AvailabilityDay[] }): ProfessionalAvailability {
+    const now = new Date();
+    return new ProfessionalAvailability({
+      id: randomUUID(),
+      clinicId: input.clinicId,
+      unitId: input.unitId,
+      professionalId: input.professionalId,
+      slotMinutes: input.slotMinutes,
+      days: input.days,
+      createdAt: now,
+      updatedAt: now,
+    });
   }
 
-  static create(props: { professionalId: string; slotMinutes: number; days: AvailabilityDay[]; clinicId: string; unitId: string }): ProfessionalAvailability {
-    return new ProfessionalAvailability({ id: randomUUID(), ...props });
-  }
-
-  static restore(props: { id: string; professionalId: string; slotMinutes: number; days: AvailabilityDay[]; clinicId: string; unitId: string }): ProfessionalAvailability {
+  static restore(props: ProfessionalAvailabilityProps): ProfessionalAvailability {
     return new ProfessionalAvailability(props);
+  }
+
+  update(input: { slotMinutes?: number; days?: AvailabilityDay[] }): void {
+    if (input.slotMinutes !== undefined) this.props.slotMinutes = input.slotMinutes;
+    if (input.days !== undefined) this.props.days = input.days;
+    this.props.updatedAt = new Date();
+  }
+
+  get id() {
+    return this.props.id;
+  }
+  get clinicId() {
+    return this.props.clinicId;
+  }
+  get unitId() {
+    return this.props.unitId;
+  }
+  get professionalId() {
+    return this.props.professionalId;
+  }
+  get slotMinutes() {
+    return this.props.slotMinutes;
+  }
+  get days() {
+    return this.props.days;
+  }
+  get createdAt() {
+    return this.props.createdAt;
+  }
+  get updatedAt() {
+    return this.props.updatedAt;
   }
 }

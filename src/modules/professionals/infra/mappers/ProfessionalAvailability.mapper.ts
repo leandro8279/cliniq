@@ -1,4 +1,4 @@
-import { ProfessionalAvailability, AvailabilityDay } from "@/modules/professionals/domain/entities/ProfessionalAvailability.entity";
+import { ProfessionalAvailability } from "@/modules/professionals/domain/entities/ProfessionalAvailability.entity";
 import { ProfessionalAvailabilityEntity } from "@/modules/professionals/infra/entities/ProfessionalAvailability.entity";
 
 export class ProfessionalAvailabilityMapper {
@@ -7,13 +7,24 @@ export class ProfessionalAvailabilityMapper {
       id: entity.id,
       professionalId: entity.professionalId,
       slotMinutes: entity.slotMinutes,
-      days: entity.days as AvailabilityDay[],
+      days: entity.days,
       clinicId: entity.clinicId,
       unitId: entity.unitId,
+      createdAt: entity.createdAt,
+      updatedAt: entity.updatedAt,
     });
   }
 
-  static toPersistence(domain: ProfessionalAvailability): Omit<ProfessionalAvailabilityEntity, "createdAt" | "updatedAt"> {
-    return { id: domain.getId, professionalId: domain.getProfessionalId, slotMinutes: domain.getSlotMinutes, days: domain.getDays, clinicId: domain.getClinicId, unitId: domain.getUnitId };
+  static toPersistence(domain: ProfessionalAvailability): ProfessionalAvailabilityEntity {
+    const entity = new ProfessionalAvailabilityEntity();
+    entity.id = domain.id;
+    entity.professionalId = domain.professionalId;
+    entity.slotMinutes = domain.slotMinutes;
+    entity.days = domain.days;
+    entity.clinicId = domain.clinicId;
+    entity.unitId = domain.unitId;
+    entity.createdAt = domain.createdAt;
+    entity.updatedAt = domain.updatedAt;
+    return entity;
   }
 }

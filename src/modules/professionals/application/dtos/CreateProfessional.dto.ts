@@ -1,6 +1,7 @@
+import type { Tenant } from "@/shared/types/Tenant.types";
 import { Professional, ProfessionalService } from "../../domain/entities/Professional.entity";
 
-export interface CreateProfessionalInput {
+export interface CreateProfessionalInput extends Tenant {
   name: string;
   email: string;
   color?: string;
@@ -10,8 +11,6 @@ export interface CreateProfessionalInput {
   specialties: string[];
   services: string[];
   professionalServices?: ProfessionalService[];
-  unitId: string;
-  clinicId: string;
 }
 
 export interface CreateProfessionalOutput {
@@ -28,22 +27,26 @@ export interface CreateProfessionalOutput {
   clinicId: string;
   unitId: string;
   isDisabled: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
-export function toCreateProfessionalResponse(professional: Professional): CreateProfessionalOutput {
+export function toProfessionalResponse(professional: Professional): CreateProfessionalOutput {
   return {
-    id: professional.getId,
-    name: professional.getName,
-    email: professional.getEmail,
-    color: professional.getColor,
-    council: professional.getCouncil,
-    uf: professional.getUf,
-    number: professional.getNumber,
-    specialties: professional.getSpecialties,
-    services: professional.getServices,
-    professionalServices: professional.getProfessionalServices,
-    clinicId: professional.getClinicId,
-    unitId: professional.getUnitId,
-    isDisabled: professional.getIsDisabled,
+    id: professional.id,
+    name: professional.name,
+    email: professional.email,
+    color: professional.color,
+    council: professional.council,
+    uf: professional.uf,
+    number: professional.number,
+    specialties: professional.specialties,
+    services: professional.services,
+    professionalServices: professional.professionalServices,
+    clinicId: professional.clinicId,
+    unitId: professional.unitId,
+    isDisabled: professional.isDisabled,
+    createdAt: professional.createdAt.toISOString(),
+    updatedAt: professional.updatedAt.toISOString(),
   };
 }
