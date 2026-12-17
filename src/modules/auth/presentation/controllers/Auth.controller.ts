@@ -10,6 +10,7 @@ import { GetUnitsUseCase } from "../../application/use-cases/GetUnits.use-case";
 import { LoginUseCase } from "../../application/use-cases/Login.use-case";
 import { ResetPasswordUseCase } from "../../application/use-cases/ResetPassword.use-case";
 import { SetActiveUnitUseCase } from "../../application/use-cases/SetActiveUnit.use-case";
+import { IUseCase } from "@/shared/interfaces/UseCase.interface";
 import { ForgotPasswordRequestDto } from "../dtos/ForgotPasswordRequest.dto";
 import { GetUnitsResponseDoc } from "../dtos/GetUnitsResponse.doc";
 import { LoginRequestDto } from "../dtos/LoginRequest.dto";
@@ -17,6 +18,10 @@ import { LoginResponseDoc } from "../dtos/LoginResponse.doc";
 import { MeResponseDoc } from "../dtos/MeResponse.doc";
 import { ResetPasswordRequestDto } from "../dtos/ResetPasswordRequest.dto";
 import { SetActiveUnitRequestDto } from "../dtos/SetActiveUnitRequest.dto";
+import { LoginInput, LoginOutput } from "../../application/dtos/Login.dto";
+import { GetUnitsInput, GetUnitsOutput } from "../../application/dtos/GetUnits.dto";
+import { ResetPasswordInput, ResetPasswordOutput } from "../../application/dtos/ResetPassword.dto";
+import { SetActiveUnitInput, SetActiveUnitOutput } from "../../application/dtos/SetActiveUnit.dto";
 
 import type { Response, Request } from "express";
 import type { IUserRepository } from "@/modules/users/domain/repositories/UserRepository.interface";
@@ -25,11 +30,11 @@ import type { IUserRepository } from "@/modules/users/domain/repositories/UserRe
 @Controller("auth")
 export class AuthController {
   constructor(
-    private readonly loginUseCase: LoginUseCase,
-    private readonly forgotPasswordUseCase: ForgotPasswordUseCase,
-    private readonly resetPasswordUseCase: ResetPasswordUseCase,
-    private readonly getUnitsUseCase: GetUnitsUseCase,
-    private readonly setActiveUnitUseCase: SetActiveUnitUseCase,
+    private readonly loginUseCase: IUseCase<LoginInput, LoginOutput>,
+    private readonly forgotPasswordUseCase: IUseCase<ForgotPasswordRequestDto, void>,
+    private readonly resetPasswordUseCase: IUseCase<ResetPasswordInput, ResetPasswordOutput>,
+    private readonly getUnitsUseCase: IUseCase<GetUnitsInput, GetUnitsOutput>,
+    private readonly setActiveUnitUseCase: IUseCase<SetActiveUnitInput, SetActiveUnitOutput>,
     @Inject(USER_REPOSITORY)
     private readonly userRepository: IUserRepository,
   ) {}
