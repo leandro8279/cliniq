@@ -2,7 +2,7 @@ import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Put, Query, U
 import { ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 
 import { ListProfessionalsInput, ListProfessionalsOutput } from "@/modules/professionals/application/dtos/ListProfessionals.dto";
-import { UpdateProfessionalUseCase } from "@/modules/professionals/application/use-cases/UpdateProfessional.use-case";
+import { UpdateProfessionalInput, UpdateProfessionalOutput } from "@/modules/professionals/application/dtos/UpdateProfessional.dto";
 import { ProfessionalResponseDTO } from "@/modules/professionals/application/dtos/ProfessionalResponse.dto";
 import { CreateProfessionalRequestDto } from "@/modules/professionals/presentation/dtos/CreateProfessionalRequest.dto";
 import { UpdateProfessionalRequestDto } from "@/modules/professionals/presentation/dtos/UpdateProfessionalRequest.dto";
@@ -19,7 +19,7 @@ export class ProfessionalsController {
   constructor(
     private readonly listProfessionalsUseCase: IUseCase<ListProfessionalsInput, ListProfessionalsOutput>,
     private readonly createProfessionalUseCase: IUseCase<CreateProfessionalInput, CreateProfessionalOutput>,
-    private readonly updateProfessionalUseCase: UpdateProfessionalUseCase,
+    private readonly updateProfessionalUseCase: IUseCase<UpdateProfessionalInput, UpdateProfessionalOutput>,
   ) {}
 
   @Get()
