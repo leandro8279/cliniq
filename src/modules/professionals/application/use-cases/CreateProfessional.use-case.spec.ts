@@ -45,12 +45,13 @@ describe("CreateProfessionalUseCase", () => {
   it("deve criar um novo profissional com sucesso", async () => {
     const props = { name: "Dr. Carlos", email: "carlos@example.com", specialties: ["Geral"], services: ["Consulta"], professionalServices: [], clinicId: "clinic-1", unitId: "unit-1" };
 
-    const professional = await useCase.execute(props);
+    const output = await useCase.execute(props);
 
-    expect(professional.getId).toBeDefined();
-    expect(professional.getName).toBe(props.name);
+    expect(output.id).toBeDefined();
+    expect(output.name).toBe(props.name);
 
-    const savedProfessional = await repository.findById(professional.getId);
-    expect(savedProfessional).toBe(professional);
+    const savedProfessional = await repository.findById(output.id);
+    expect(savedProfessional).toBeDefined();
+    expect(savedProfessional?.getId).toBe(output.id);
   });
 });

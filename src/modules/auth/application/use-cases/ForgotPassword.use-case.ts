@@ -1,15 +1,14 @@
 import { Inject, Injectable } from "@nestjs/common";
 
+import { PasswordResetToken } from "@/modules/auth/domain/entities/PasswordResetToken.entity";
 import { IPasswordResetRepository, PASSWORD_RESET_REPOSITORY } from "@/modules/auth/domain/repositories/PasswordResetRepository.interface";
+import { ForgotPasswordRequestDto } from "@/modules/auth/presentation/dtos/ForgotPasswordRequest.dto";
 import { IUserRepository, USER_REPOSITORY } from "@/modules/users/domain/repositories/UserRepository.interface";
 
 import { IUseCase } from "@/shared/interfaces/UseCase.interface";
 import { EMAIL_PROVIDER, IEmailProvider } from "@/shared/providers/Email/EmailProvider.interface";
 
 import { randomBytes } from "node:crypto";
-
-import { PasswordResetToken } from "../../domain/entities/PasswordResetToken.entity";
-import { ForgotPasswordRequestDto } from "../../presentation/dtos/ForgotPasswordRequest.dto";
 
 @Injectable()
 export class ForgotPasswordUseCase implements IUseCase<ForgotPasswordRequestDto, void> {

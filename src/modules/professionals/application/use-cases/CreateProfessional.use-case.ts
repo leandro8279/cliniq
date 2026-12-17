@@ -1,26 +1,29 @@
-import { Inject, Injectable, BadRequestException } from "@nestjs/common";
+import { BadRequestException, Inject, Injectable } from "@nestjs/common";
+
 import { Professional } from "@/modules/professionals/domain/entities/Professional.entity";
 import { IProfessionalRepository, PROFESSIONAL_REPOSITORY } from "@/modules/professionals/domain/repositories/ProfessionalRepository.interface";
+
 import { IUseCase } from "@/shared/interfaces/UseCase.interface";
-import { CreateProfessionalRequestDto } from "@/modules/professionals/presentation/dtos/CreateProfessionalRequest.dto";
+
+import { CreateProfessionalInput, CreateProfessionalOutput, toCreateProfessionalResponse } from "../dtos/CreateProfessional.dto";
 
 @Injectable()
-export class CreateProfessionalUseCase implements IUseCase<CreateProfessionalRequestDto & { clinicId: string }, Professional> {
+export class CreateProfessionalUseCase implements IUseCase<CreateProfessionalInput, CreateProfessionalOutput> {
   constructor(
     @Inject(PROFESSIONAL_REPOSITORY)
     private readonly professionalRepository: IProfessionalRepository,
   ) {}
 
-  async execute(props: CreateProfessionalRequestDto & { clinicId: string }): Promise<Professional> {
-    if (props.council && props.uf && props.number) {
-      const existing = await this.professionalRepository.findByCouncil({ council: props.council, uf: props.uf, number: props.number, clinicId: props.clinicId });
+  async execute(input: CreateProfessionalInput): Promise<CreateProfessionalOutput> {
+    if (input.council && input.uf && input.number) {
+      const existing = await this.professionalRepository.findByCouncil({ council: input.council, uf: input.uf, number: input.number, clinicId: input.clinicId });
       if (existing) {
         throw new BadRequestException("Já existe um profissional registrado com este conselho, UF e número");
       }
     }
 
-    const professional = Professional.create({ ...props, professionalServices: props.professionalServices ?? [] });
+    const professional = Professional.create({ ...input, professionalServices: input.professionalServices ?? [] });
     await this.professionalRepository.save(professional);
-    return professional;
+    return toCreateProfessionalResponse(professional);
   }
 }

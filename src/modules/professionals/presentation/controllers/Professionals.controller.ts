@@ -4,9 +4,10 @@ import { ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { ListProfessionalsDTO } from "@/modules/professionals/application/dtos/ListProfessionals.dto";
 import { UpdateProfessionalUseCase } from "@/modules/professionals/application/use-cases/UpdateProfessional.use-case";
 import { Professional } from "@/modules/professionals/domain/entities/Professional.entity";
-import { ProfessionalResponseDTO, toProfessionalResponse } from "@/modules/professionals/application/dtos/ProfessionalResponse.dto";
+import { ProfessionalResponseDTO, toProfessionalResponse as toListProfessionalResponse } from "@/modules/professionals/application/dtos/ProfessionalResponse.dto";
 import { CreateProfessionalRequestDto } from "@/modules/professionals/presentation/dtos/CreateProfessionalRequest.dto";
 import { UpdateProfessionalRequestDto } from "@/modules/professionals/presentation/dtos/UpdateProfessionalRequest.dto";
+import { CreateProfessionalInput, CreateProfessionalOutput } from "@/modules/professionals/application/dtos/CreateProfessional.dto";
 
 import { AuthGuard } from "@/shared/auth/auth.guard";
 import { CurrentTenant } from "@/shared/auth/current-tenant.decorator";
@@ -18,7 +19,7 @@ import { Tenant } from "@/shared/types/Tenant.types";
 export class ProfessionalsController {
   constructor(
     private readonly listProfessionalsUseCase: IUseCase<ListProfessionalsDTO, Professional[]>,
-    private readonly createProfessionalUseCase: IUseCase<CreateProfessionalRequestDto & { clinicId: string }, Professional>,
+    private readonly createProfessionalUseCase: IUseCase<CreateProfessionalInput, CreateProfessionalOutput>,
     private readonly updateProfessionalUseCase: UpdateProfessionalUseCase,
   ) {}
 
@@ -29,7 +30,7 @@ export class ProfessionalsController {
   async list(@CurrentTenant() tenant: Tenant, @Query("search") search?: string, @Query("specialty") specialty?: string, @Query("active") active?: string) {
     const isActive = active !== undefined ? active === "true" : undefined;
     const professionals = await this.listProfessionalsUseCase.execute({ clinicId: tenant.clinicId, search, specialty, active: isActive });
-    return { data: professionals.map(toProfessionalResponse) };
+    return { data: professionals.map(toListProfessionalResponse) };
   }
 
   @Post()

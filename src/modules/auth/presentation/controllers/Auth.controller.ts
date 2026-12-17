@@ -1,27 +1,20 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Post, Put, Req, Res, UnauthorizedException, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Put, Req, Res, UnauthorizedException, UseGuards } from "@nestjs/common";
 import { ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 
-import { USER_REPOSITORY } from "@/modules/users/domain/repositories/UserRepository.interface";
+import { GetUnitsInput, GetUnitsOutput } from "@/modules/auth/application/dtos/GetUnits.dto";
+import { LoginInput, LoginOutput } from "@/modules/auth/application/dtos/Login.dto";
+import { ResetPasswordInput, ResetPasswordOutput } from "@/modules/auth/application/dtos/ResetPassword.dto";
+import { SetActiveUnitInput, SetActiveUnitOutput } from "@/modules/auth/application/dtos/SetActiveUnit.dto";
+import { ForgotPasswordRequestDto } from "@/modules/auth/presentation/dtos/ForgotPasswordRequest.dto";
+import { GetUnitsResponseDoc } from "@/modules/auth/presentation/dtos/GetUnitsResponse.doc";
+import { LoginRequestDto } from "@/modules/auth/presentation/dtos/LoginRequest.dto";
+import { LoginResponseDoc } from "@/modules/auth/presentation/dtos/LoginResponse.doc";
+import { MeResponseDoc } from "@/modules/auth/presentation/dtos/MeResponse.doc";
+import { ResetPasswordRequestDto } from "@/modules/auth/presentation/dtos/ResetPasswordRequest.dto";
+import { SetActiveUnitRequestDto } from "@/modules/auth/presentation/dtos/SetActiveUnitRequest.dto";
 
 import { AuthenticatedRequest, AuthGuard } from "@/shared/auth/auth.guard";
-
-import { ForgotPasswordUseCase } from "../../application/use-cases/ForgotPassword.use-case";
-import { GetUnitsUseCase } from "../../application/use-cases/GetUnits.use-case";
-import { LoginUseCase } from "../../application/use-cases/Login.use-case";
-import { ResetPasswordUseCase } from "../../application/use-cases/ResetPassword.use-case";
-import { SetActiveUnitUseCase } from "../../application/use-cases/SetActiveUnit.use-case";
 import { IUseCase } from "@/shared/interfaces/UseCase.interface";
-import { ForgotPasswordRequestDto } from "../dtos/ForgotPasswordRequest.dto";
-import { GetUnitsResponseDoc } from "../dtos/GetUnitsResponse.doc";
-import { LoginRequestDto } from "../dtos/LoginRequest.dto";
-import { LoginResponseDoc } from "../dtos/LoginResponse.doc";
-import { MeResponseDoc } from "../dtos/MeResponse.doc";
-import { ResetPasswordRequestDto } from "../dtos/ResetPasswordRequest.dto";
-import { SetActiveUnitRequestDto } from "../dtos/SetActiveUnitRequest.dto";
-import { LoginInput, LoginOutput } from "../../application/dtos/Login.dto";
-import { GetUnitsInput, GetUnitsOutput } from "../../application/dtos/GetUnits.dto";
-import { ResetPasswordInput, ResetPasswordOutput } from "../../application/dtos/ResetPassword.dto";
-import { SetActiveUnitInput, SetActiveUnitOutput } from "../../application/dtos/SetActiveUnit.dto";
 
 import type { Response, Request } from "express";
 import type { IUserRepository } from "@/modules/users/domain/repositories/UserRepository.interface";
@@ -35,7 +28,6 @@ export class AuthController {
     private readonly resetPasswordUseCase: IUseCase<ResetPasswordInput, ResetPasswordOutput>,
     private readonly getUnitsUseCase: IUseCase<GetUnitsInput, GetUnitsOutput>,
     private readonly setActiveUnitUseCase: IUseCase<SetActiveUnitInput, SetActiveUnitOutput>,
-    @Inject(USER_REPOSITORY)
     private readonly userRepository: IUserRepository,
   ) {}
 
