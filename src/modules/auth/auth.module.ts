@@ -14,6 +14,8 @@ import { EMAIL_PROVIDER } from "@/shared/providers/Email/EmailProvider.interface
 import { LoginUseCase } from "./application/use-cases/Login.use-case";
 import { ForgotPasswordUseCase } from "./application/use-cases/ForgotPassword.use-case";
 import { ResetPasswordUseCase } from "./application/use-cases/ResetPassword.use-case";
+import { GetUnitsUseCase } from "./application/use-cases/GetUnits.use-case";
+import { SetActiveUnitUseCase } from "./application/use-cases/SetActiveUnit.use-case";
 import { AuthController } from "./presentation/controllers/Auth.controller";
 
 @Module({
@@ -23,6 +25,8 @@ import { AuthController } from "./presentation/controllers/Auth.controller";
     LoginUseCase,
     ForgotPasswordUseCase,
     ResetPasswordUseCase,
+    GetUnitsUseCase,
+    SetActiveUnitUseCase,
     { provide: USER_REPOSITORY, useClass: TypeOrmUserRepository },
     { provide: PASSWORD_RESET_REPOSITORY, useClass: TypeOrmPasswordResetRepository },
     { provide: TOKEN_PROVIDER, useFactory: () => new JwtTokenProvider(process.env.JWT_SECRET || "super-secret-key-cliniq") },

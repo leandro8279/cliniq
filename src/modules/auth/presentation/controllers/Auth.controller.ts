@@ -1,18 +1,22 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Post, Req, Res, UnauthorizedException, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Post, Put, Req, Res, UnauthorizedException, UseGuards } from "@nestjs/common";
 import { ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 
 import { USER_REPOSITORY } from "@/modules/users/domain/repositories/UserRepository.interface";
 
-import { AuthGuard, AuthenticatedRequest } from "@/shared/auth/auth.guard";
+import { AuthenticatedRequest, AuthGuard } from "@/shared/auth/auth.guard";
 
-import { LoginUseCase } from "../../application/use-cases/Login.use-case";
 import { ForgotPasswordUseCase } from "../../application/use-cases/ForgotPassword.use-case";
+import { GetUnitsUseCase } from "../../application/use-cases/GetUnits.use-case";
+import { LoginUseCase } from "../../application/use-cases/Login.use-case";
 import { ResetPasswordUseCase } from "../../application/use-cases/ResetPassword.use-case";
-import { LoginRequestDto } from "../dtos/LoginRequest.dto";
+import { SetActiveUnitUseCase } from "../../application/use-cases/SetActiveUnit.use-case";
 import { ForgotPasswordRequestDto } from "../dtos/ForgotPasswordRequest.dto";
-import { ResetPasswordRequestDto } from "../dtos/ResetPasswordRequest.dto";
+import { GetUnitsResponseDoc } from "../dtos/GetUnitsResponse.doc";
+import { LoginRequestDto } from "../dtos/LoginRequest.dto";
 import { LoginResponseDoc } from "../dtos/LoginResponse.doc";
 import { MeResponseDoc } from "../dtos/MeResponse.doc";
+import { ResetPasswordRequestDto } from "../dtos/ResetPasswordRequest.dto";
+import { SetActiveUnitRequestDto } from "../dtos/SetActiveUnitRequest.dto";
 
 import type { Response, Request } from "express";
 import type { IUserRepository } from "@/modules/users/domain/repositories/UserRepository.interface";
@@ -24,6 +28,8 @@ export class AuthController {
     private readonly loginUseCase: LoginUseCase,
     private readonly forgotPasswordUseCase: ForgotPasswordUseCase,
     private readonly resetPasswordUseCase: ResetPasswordUseCase,
+    private readonly getUnitsUseCase: GetUnitsUseCase,
+    private readonly setActiveUnitUseCase: SetActiveUnitUseCase,
     @Inject(USER_REPOSITORY)
     private readonly userRepository: IUserRepository,
   ) {}
@@ -102,5 +108,39 @@ export class AuthController {
       throw new UnauthorizedException({ code: "USER_NOT_FOUND", message: "Usuário não encontrado" });
     }
     return { user: { id: user.getId, name: user.getName, role: user.getRole, units: user.getUnits } };
+  }
+
+  @Get("units")
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: "Listar unidades do usuário logado" })
+  @ApiResponse({ status: 200, description: "Unidades retornadas com sucesso", type: GetUnitsResponseDoc })
+  @ApiResponse({ status: 401, description: "Não autenticado" })
+  async getUnits(@Req() request: AuthenticatedRequest): Promise<{ units: string[] }> {
+    const userId = request.user?.sub;
+    if (!userId) {
+      throw new UnauthorizedException({ code: "UNAUTHORIZED", message: "Não autorizado" });
+    }
+    const units = await this.getUnitsUseCase.execute(userId);
+    return { units };
+  }
+
+  @Put("active-unit")
+  @UseGuards(AuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: "Atualizar unidade ativa (active-unit) no token do usuário" })
+  @ApiResponse({ status: 200, description: "Unidade ativa atualizada com sucesso" })
+  @ApiResponse({ status: 403, description: "UNIT_FORBIDDEN" })
+  @ApiResponse({ status: 401, description: "Não autenticado" })
+  async setActiveUnit(@Req() request: AuthenticatedRequest, @Body() dto: SetActiveUnitRequestDto, @Res({ passthrough: true }) response: Response): Promise<{ message: string }> {
+    const userId = request.user?.sub;
+    if (!userId) {
+      throw new UnauthorizedException({ code: "UNAUTHORIZED", message: "Não autorizado" });
+    }
+    const result = await this.setActiveUnitUseCase.execute(userId, dto.unitId);
+
+    const accessMaxAge = 15 * 60 * 1000; // 15 minutos
+    response.cookie("access_token", result.accessToken, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", maxAge: accessMaxAge, path: "/" });
+
+    return { message: "Unidade ativa atualizada com sucesso" };
   }
 }
