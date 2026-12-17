@@ -29,36 +29,42 @@ import { DataSource } from "typeorm";
       useFactory: (professionalRepository: IProfessionalRepository) => {
         return new ListProfessionalsUseCase(professionalRepository);
       },
+      inject: [PROFESSIONAL_REPOSITORY],
     },
     {
       provide: CREATE_PROFESSIONAL_USE_CASE,
       useFactory: (professionalRepository: IProfessionalRepository) => {
         return new CreateProfessionalUseCase(professionalRepository);
       },
+      inject: [PROFESSIONAL_REPOSITORY],
     },
     {
       provide: UPDATE_PROFESSIONAL_USE_CASE,
       useFactory: (professionalRepository: IProfessionalRepository) => {
         return new UpdateProfessionalUseCase(professionalRepository);
       },
+      inject: [PROFESSIONAL_REPOSITORY],
     },
     {
       provide: INACTIVATE_PROFESSIONAL_USE_CASE,
       useFactory: (professionalRepository: IProfessionalRepository) => {
         return new InactivateProfessionalUseCase(professionalRepository);
       },
+      inject: [PROFESSIONAL_REPOSITORY],
     },
     {
       provide: GET_AVAILABILITY_USE_CASE,
       useFactory: (repository: IProfessionalAvailabilityRepository) => {
         return new GetAvailabilityUseCase(repository);
       },
+      inject: [PROFESSIONAL_AVAILABILITY_REPOSITORY],
     },
     {
       provide: UPDATE_AVAILABILITY_USE_CASE,
       useFactory: (repo: IProfessionalAvailabilityRepository, profRepo: IProfessionalRepository) => {
         return new UpdateAvailabilityUseCase(repo, profRepo);
       },
+      inject: [PROFESSIONAL_AVAILABILITY_REPOSITORY, PROFESSIONAL_REPOSITORY],
     },
 
     {

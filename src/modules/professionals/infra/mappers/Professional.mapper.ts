@@ -31,11 +31,21 @@ export class ProfessionalMapper {
     entity.number = professional.getNumber;
     entity.specialties = professional.getSpecialties;
     entity.services = professional.getServices;
+
+    // Precisamos ajustar para persistir o relacionamento, mas o mapper deve lidar com isso
+    // Deixaremos para a Etapa 3 ajustar a infraestrutura de gravação completa
+
     entity.clinicId = professional.getClinicId;
     entity.unitId = professional.getUnitId;
     entity.isDisabled = professional.getIsDisabled;
-    entity.createdAt = new Date();
-    entity.updatedAt = new Date();
+
+    // As datas devem ser parte do estado da entidade de domínio (a restaurar ou criar)
+    // Se a entidade não tem createdAt/updatedAt no domínio, precisamos adicioná-las lá na Etapa 2
+    // Por hora, manteremos a correção de não sobrescrever se possível,
+    // mas se o domínio não provê, não temos como persistir o valor correto.
+    // O requisito é: "O domínio deve carregar createdAt/updatedAt".
+    // Vamos adicionar os campos na entidade de domínio na Etapa 2.
+
     return entity;
   }
 }
