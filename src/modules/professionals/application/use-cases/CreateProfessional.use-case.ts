@@ -1,18 +1,16 @@
-import { BadRequestException, Inject, Injectable } from "@nestjs/common";
+import { BadRequestException } from "@nestjs/common";
 
 import { Professional } from "@/modules/professionals/domain/entities/Professional.entity";
-import { IProfessionalRepository, PROFESSIONAL_REPOSITORY } from "@/modules/professionals/domain/repositories/ProfessionalRepository.interface";
+import { IProfessionalRepository } from "@/modules/professionals/domain/repositories/ProfessionalRepository.interface";
 
 import { IUseCase } from "@/shared/interfaces/UseCase.interface";
 
 import { CreateProfessionalInput, CreateProfessionalOutput, toCreateProfessionalResponse } from "../dtos/CreateProfessional.dto";
 
-@Injectable()
+export const CREATE_PROFESSIONAL_USE_CASE = Symbol("CREATE_PROFESSIONAL_USE_CASE");
+
 export class CreateProfessionalUseCase implements IUseCase<CreateProfessionalInput, CreateProfessionalOutput> {
-  constructor(
-    @Inject(PROFESSIONAL_REPOSITORY)
-    private readonly professionalRepository: IProfessionalRepository,
-  ) {}
+  constructor(private readonly professionalRepository: IProfessionalRepository) {}
 
   async execute(input: CreateProfessionalInput): Promise<CreateProfessionalOutput> {
     if (input.council && input.uf && input.number) {

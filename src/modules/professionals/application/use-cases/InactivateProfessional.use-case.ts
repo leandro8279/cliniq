@@ -1,15 +1,13 @@
-import { ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { ConflictException, NotFoundException } from "@nestjs/common";
 
-import { IProfessionalRepository, PROFESSIONAL_REPOSITORY } from "@/modules/professionals/domain/repositories/ProfessionalRepository.interface";
+import { IProfessionalRepository } from "@/modules/professionals/domain/repositories/ProfessionalRepository.interface";
 
 import { IUseCase } from "@/shared/interfaces/UseCase.interface";
 
-@Injectable()
+export const INACTIVATE_PROFESSIONAL_USE_CASE = Symbol("INACTIVATE_PROFESSIONAL_USE_CASE");
+
 export class InactivateProfessionalUseCase implements IUseCase<string, void> {
-  constructor(
-    @Inject(PROFESSIONAL_REPOSITORY)
-    private readonly professionalRepository: IProfessionalRepository,
-  ) {}
+  constructor(private readonly professionalRepository: IProfessionalRepository) {}
 
   async execute(id: string): Promise<void> {
     const professional = await this.professionalRepository.findById(id);

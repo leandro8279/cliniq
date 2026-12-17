@@ -1,15 +1,16 @@
-import { Inject, Injectable, BadRequestException, NotFoundException } from "@nestjs/common";
-import { Professional } from "@/modules/professionals/domain/entities/Professional.entity";
-import { IProfessionalRepository, PROFESSIONAL_REPOSITORY } from "@/modules/professionals/domain/repositories/ProfessionalRepository.interface";
-import { IUseCase } from "@/shared/interfaces/UseCase.interface";
-import { UpdateProfessionalInput, UpdateProfessionalOutput, toUpdateProfessionalResponse } from "../dtos/UpdateProfessional.dto";
+import { BadRequestException, NotFoundException } from "@nestjs/common";
 
-@Injectable()
+import { Professional } from "@/modules/professionals/domain/entities/Professional.entity";
+import { IProfessionalRepository } from "@/modules/professionals/domain/repositories/ProfessionalRepository.interface";
+
+import { IUseCase } from "@/shared/interfaces/UseCase.interface";
+
+import { toUpdateProfessionalResponse, UpdateProfessionalInput, UpdateProfessionalOutput } from "../dtos/UpdateProfessional.dto";
+
+export const UPDATE_PROFESSIONAL_USE_CASE = Symbol("UPDATE_PROFESSIONAL_USE_CASE");
+
 export class UpdateProfessionalUseCase implements IUseCase<UpdateProfessionalInput, UpdateProfessionalOutput> {
-  constructor(
-    @Inject(PROFESSIONAL_REPOSITORY)
-    private readonly professionalRepository: IProfessionalRepository,
-  ) {}
+  constructor(private readonly professionalRepository: IProfessionalRepository) {}
 
   async execute(input: UpdateProfessionalInput): Promise<UpdateProfessionalOutput> {
     const professional = await this.professionalRepository.findById(input.id);

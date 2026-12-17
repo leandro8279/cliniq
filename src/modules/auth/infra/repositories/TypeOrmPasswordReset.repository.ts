@@ -1,17 +1,16 @@
-import { Injectable } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
-import { PasswordResetToken } from "../../domain/entities/PasswordResetToken.entity";
-import { IPasswordResetRepository } from "../../domain/repositories/PasswordResetRepository.interface";
-import { PasswordResetTokenEntity } from "../entities/PasswordResetToken.entity";
-import { PasswordResetTokenMapper } from "../mappers/PasswordResetToken.mapper";
+import { PasswordResetToken } from "@/modules/auth/domain/entities/PasswordResetToken.entity";
+import { IPasswordResetRepository } from "@/modules/auth/domain/repositories/PasswordResetRepository.interface";
+import { PasswordResetTokenEntity } from "@/modules/auth/infra/entities/PasswordResetToken.entity";
+import { PasswordResetTokenMapper } from "@/modules/auth/infra/mappers/PasswordResetToken.mapper";
 
-@Injectable()
+import { DataSource, Repository } from "typeorm";
+
 export class TypeOrmPasswordResetRepository implements IPasswordResetRepository {
-  constructor(
-    @InjectRepository(PasswordResetTokenEntity)
-    private readonly repository: Repository<PasswordResetTokenEntity>,
-  ) {}
+  private readonly repository: Repository<PasswordResetTokenEntity>;
+
+  constructor(dataSource: DataSource) {
+    this.repository = dataSource.getRepository(PasswordResetTokenEntity);
+  }
 
   async save(token: PasswordResetToken): Promise<void> {
     const entity = PasswordResetTokenMapper.toPersistence(token);

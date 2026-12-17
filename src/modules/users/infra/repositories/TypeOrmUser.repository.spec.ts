@@ -13,7 +13,9 @@ describe("TypeOrmUserRepository", () => {
   beforeEach(() => {
     mockRepository = { findOne: vi.fn(), save: vi.fn() } as any;
 
-    repository = new TypeOrmUserRepository(mockRepository);
+    const mockDataSource = { getRepository: vi.fn().mockReturnValue(mockRepository) } as any;
+
+    repository = new TypeOrmUserRepository(mockDataSource);
   });
 
   it("deve encontrar um usuário por e-mail", async () => {

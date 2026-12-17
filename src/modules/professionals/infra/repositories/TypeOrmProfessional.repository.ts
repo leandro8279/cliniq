@@ -1,17 +1,16 @@
-import { Injectable } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
-import { Professional } from "../../domain/entities/Professional.entity";
-import { IProfessionalRepository } from "../../domain/repositories/ProfessionalRepository.interface";
-import { ProfessionalEntity } from "../entities/Professional.entity";
-import { ProfessionalMapper } from "../mappers/Professional.mapper";
+import { Professional } from "@/modules/professionals/domain/entities/Professional.entity";
+import { IProfessionalRepository } from "@/modules/professionals/domain/repositories/ProfessionalRepository.interface";
+import { ProfessionalEntity } from "@/modules/professionals/infra/entities/Professional.entity";
+import { ProfessionalMapper } from "@/modules/professionals/infra/mappers/Professional.mapper";
 
-@Injectable()
+import { DataSource, Repository } from "typeorm";
+
 export class TypeOrmProfessionalRepository implements IProfessionalRepository {
-  constructor(
-    @InjectRepository(ProfessionalEntity)
-    private readonly repository: Repository<ProfessionalEntity>,
-  ) {}
+  private readonly repository: Repository<ProfessionalEntity>;
+
+  constructor(dataSource: DataSource) {
+    this.repository = dataSource.getRepository(ProfessionalEntity);
+  }
 
   async findById(id: string): Promise<Professional | null> {
     const entity = await this.repository.findOne({ where: { id }, relations: { professionalServices: true } });

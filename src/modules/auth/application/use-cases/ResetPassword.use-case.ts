@@ -1,18 +1,19 @@
-import { BadRequestException, Inject, Injectable } from "@nestjs/common";
+import { BadRequestException } from "@nestjs/common";
+
+import { IPasswordResetRepository } from "@/modules/auth/domain/repositories/PasswordResetRepository.interface";
+import { IUserRepository } from "@/modules/users/domain/repositories/UserRepository.interface";
+
 import { IUseCase } from "@/shared/interfaces/UseCase.interface";
-import { ResetPasswordInput, ResetPasswordOutput, toResetPasswordResponse } from "../dtos/ResetPassword.dto";
-import { USER_REPOSITORY, IUserRepository } from "@/modules/users/domain/repositories/UserRepository.interface";
-import { PASSWORD_RESET_REPOSITORY, IPasswordResetRepository } from "@/modules/auth/domain/repositories/PasswordResetRepository.interface";
 import { HASH_PROVIDER, IHashProvider } from "@/shared/providers/Hash/HashProvider.interface";
 
-@Injectable()
+import { ResetPasswordInput, ResetPasswordOutput, toResetPasswordResponse } from "../dtos/ResetPassword.dto";
+
+export const RESET_PASSWORD_USE_CASE = Symbol("RESET_PASSWORD_USE_CASE");
+
 export class ResetPasswordUseCase implements IUseCase<ResetPasswordInput, ResetPasswordOutput> {
   constructor(
-    @Inject(USER_REPOSITORY)
     private readonly userRepository: IUserRepository,
-    @Inject(PASSWORD_RESET_REPOSITORY)
     private readonly passwordResetRepository: IPasswordResetRepository,
-    @Inject(HASH_PROVIDER)
     private readonly hashProvider: IHashProvider,
   ) {}
 

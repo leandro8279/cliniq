@@ -1,28 +1,81 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 
+import { CREATE_PROFESSIONAL_USE_CASE, CreateProfessionalUseCase } from "@/modules/professionals/application/use-cases/CreateProfessional.use-case";
+import { INACTIVATE_PROFESSIONAL_USE_CASE, InactivateProfessionalUseCase } from "@/modules/professionals/application/use-cases/InactivateProfessional.use-case";
+import { LIST_PROFESSIONAL_USE_CASE, ListProfessionalsUseCase } from "@/modules/professionals/application/use-cases/ListProfessionals.use-case";
+import { UPDATE_PROFESSIONAL_USE_CASE, UpdateProfessionalUseCase } from "@/modules/professionals/application/use-cases/UpdateProfessional.use-case";
+import { GET_AVAILABILITY_USE_CASE, GetAvailabilityUseCase } from "@/modules/professionals/application/use-cases/GetAvailability.use-case";
+import { UPDATE_AVAILABILITY_USE_CASE, UpdateAvailabilityUseCase } from "@/modules/professionals/application/use-cases/UpdateAvailability.use-case";
+import { IProfessionalRepository, PROFESSIONAL_REPOSITORY } from "@/modules/professionals/domain/repositories/ProfessionalRepository.interface";
+import { IProfessionalAvailabilityRepository, PROFESSIONAL_AVAILABILITY_REPOSITORY } from "@/modules/professionals/domain/repositories/ProfessionalAvailabilityRepository.interface";
+import { ProfessionalEntity } from "@/modules/professionals/infra/entities/Professional.entity";
+import { ProfessionalServiceEntity } from "@/modules/professionals/infra/entities/ProfessionalService.entity";
+import { ProfessionalAvailabilityEntity } from "@/modules/professionals/infra/entities/ProfessionalAvailability.entity";
+import { TypeOrmProfessionalRepository } from "@/modules/professionals/infra/repositories/TypeOrmProfessional.repository";
+import { TypeOrmProfessionalAvailabilityRepository } from "@/modules/professionals/infra/repositories/TypeOrmProfessionalAvailability.repository";
+import { ProfessionalsController } from "@/modules/professionals/presentation/controllers/Professionals.controller";
+
 import { TokenProviderModule } from "@/shared/providers/Token/TokenProvider.module";
 
-import { CreateProfessionalUseCase } from "./application/use-cases/CreateProfessional.use-case";
-import { InactivateProfessionalUseCase } from "./application/use-cases/InactivateProfessional.use-case";
-import { ListProfessionalsUseCase } from "./application/use-cases/ListProfessionals.use-case";
-import { UpdateProfessionalUseCase } from "./application/use-cases/UpdateProfessional.use-case";
-import { PROFESSIONAL_REPOSITORY } from "./domain/repositories/ProfessionalRepository.interface";
-import { ProfessionalEntity } from "./infra/entities/Professional.entity";
-import { ProfessionalServiceEntity } from "./infra/entities/ProfessionalService.entity";
-import { TypeOrmProfessionalRepository } from "./infra/repositories/TypeOrmProfessional.repository";
-import { ProfessionalsController } from "./presentation/controllers/Professionals.controller";
+import { DataSource } from "typeorm";
 
 @Module({
-  imports: [TokenProviderModule, TypeOrmModule.forFeature([ProfessionalEntity, ProfessionalServiceEntity])],
+  imports: [TokenProviderModule, TypeOrmModule.forFeature([ProfessionalEntity, ProfessionalServiceEntity, ProfessionalAvailabilityEntity])],
   controllers: [ProfessionalsController],
   providers: [
-    ListProfessionalsUseCase,
-    CreateProfessionalUseCase,
-    UpdateProfessionalUseCase,
-    InactivateProfessionalUseCase,
-    { provide: PROFESSIONAL_REPOSITORY, useClass: TypeOrmProfessionalRepository },
+    {
+      provide: LIST_PROFESSIONAL_USE_CASE,
+      useFactory: (professionalRepository: IProfessionalRepository) => {
+        return new ListProfessionalsUseCase(professionalRepository);
+      },
+    },
+    {
+      provide: CREATE_PROFESSIONAL_USE_CASE,
+      useFactory: (professionalRepository: IProfessionalRepository) => {
+        return new CreateProfessionalUseCase(professionalRepository);
+      },
+    },
+    {
+      provide: UPDATE_PROFESSIONAL_USE_CASE,
+      useFactory: (professionalRepository: IProfessionalRepository) => {
+        return new UpdateProfessionalUseCase(professionalRepository);
+      },
+    },
+    {
+      provide: INACTIVATE_PROFESSIONAL_USE_CASE,
+      useFactory: (professionalRepository: IProfessionalRepository) => {
+        return new InactivateProfessionalUseCase(professionalRepository);
+      },
+    },
+    {
+      provide: GET_AVAILABILITY_USE_CASE,
+      useFactory: (repository: IProfessionalAvailabilityRepository) => {
+        return new GetAvailabilityUseCase(repository);
+      },
+    },
+    {
+      provide: UPDATE_AVAILABILITY_USE_CASE,
+      useFactory: (repo: IProfessionalAvailabilityRepository, profRepo: IProfessionalRepository) => {
+        return new UpdateAvailabilityUseCase(repo, profRepo);
+      },
+    },
+
+    {
+      inject: [DataSource],
+      provide: PROFESSIONAL_REPOSITORY,
+      useFactory: (dataSource: DataSource) => {
+        return new TypeOrmProfessionalRepository(dataSource);
+      },
+    },
+    {
+      inject: [DataSource],
+      provide: PROFESSIONAL_AVAILABILITY_REPOSITORY,
+      useFactory: (dataSource: DataSource) => {
+        return new TypeOrmProfessionalAvailabilityRepository(dataSource);
+      },
+    },
   ],
-  exports: [PROFESSIONAL_REPOSITORY],
+  exports: [PROFESSIONAL_REPOSITORY, PROFESSIONAL_AVAILABILITY_REPOSITORY],
 })
 export class ProfessionalsModule {}

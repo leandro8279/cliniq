@@ -1,23 +1,19 @@
-import { Inject, Injectable } from "@nestjs/common";
-
 import { PasswordResetToken } from "@/modules/auth/domain/entities/PasswordResetToken.entity";
-import { IPasswordResetRepository, PASSWORD_RESET_REPOSITORY } from "@/modules/auth/domain/repositories/PasswordResetRepository.interface";
+import { IPasswordResetRepository } from "@/modules/auth/domain/repositories/PasswordResetRepository.interface";
 import { ForgotPasswordRequestDto } from "@/modules/auth/presentation/dtos/ForgotPasswordRequest.dto";
-import { IUserRepository, USER_REPOSITORY } from "@/modules/users/domain/repositories/UserRepository.interface";
+import { IUserRepository } from "@/modules/users/domain/repositories/UserRepository.interface";
 
 import { IUseCase } from "@/shared/interfaces/UseCase.interface";
-import { EMAIL_PROVIDER, IEmailProvider } from "@/shared/providers/Email/EmailProvider.interface";
+import { IEmailProvider } from "@/shared/providers/Email/EmailProvider.interface";
 
 import { randomBytes } from "node:crypto";
 
-@Injectable()
+export const FORGOT_PASSWORD_USE_CASE = Symbol("FORGOT_PASSWORD_USE_CASE");
+
 export class ForgotPasswordUseCase implements IUseCase<ForgotPasswordRequestDto, void> {
   constructor(
-    @Inject(USER_REPOSITORY)
     private readonly userRepository: IUserRepository,
-    @Inject(PASSWORD_RESET_REPOSITORY)
     private readonly passwordResetRepository: IPasswordResetRepository,
-    @Inject(EMAIL_PROVIDER)
     private readonly emailProvider: IEmailProvider,
   ) {}
 

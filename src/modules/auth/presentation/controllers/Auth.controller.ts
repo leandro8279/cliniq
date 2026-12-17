@@ -5,42 +5,32 @@ import { GetUnitsInput, GetUnitsOutput } from "@/modules/auth/application/dtos/G
 import { LoginInput, LoginOutput } from "@/modules/auth/application/dtos/Login.dto";
 import { ResetPasswordInput, ResetPasswordOutput } from "@/modules/auth/application/dtos/ResetPassword.dto";
 import { SetActiveUnitInput, SetActiveUnitOutput } from "@/modules/auth/application/dtos/SetActiveUnit.dto";
+import { FORGOT_PASSWORD_USE_CASE } from "@/modules/auth/application/use-cases/ForgotPassword.use-case";
+import { GET_UNIT_USE_CASE } from "@/modules/auth/application/use-cases/GetUnits.use-case";
+import { LOGIN_USE_CASE } from "@/modules/auth/application/use-cases/Login.use-case";
+import { RESET_PASSWORD_USE_CASE } from "@/modules/auth/application/use-cases/ResetPassword.use-case";
+import { SET_ACTIVE_UNIT_USE_CASE } from "@/modules/auth/application/use-cases/SetActiveUnit.use-case";
 import { ForgotPasswordRequestDto } from "@/modules/auth/presentation/dtos/ForgotPasswordRequest.dto";
 import { GetUnitsResponseDoc } from "@/modules/auth/presentation/dtos/GetUnitsResponse.doc";
 import { LoginRequestDto } from "@/modules/auth/presentation/dtos/LoginRequest.dto";
 import { LoginResponseDoc } from "@/modules/auth/presentation/dtos/LoginResponse.doc";
-import { MeResponseDoc } from "@/modules/auth/presentation/dtos/MeResponse.doc";
 import { ResetPasswordRequestDto } from "@/modules/auth/presentation/dtos/ResetPasswordRequest.dto";
 import { SetActiveUnitRequestDto } from "@/modules/auth/presentation/dtos/SetActiveUnitRequest.dto";
-import { USER_REPOSITORY } from "@/modules/users/domain/repositories/UserRepository.interface";
 
 import { AuthenticatedRequest, AuthGuard } from "@/shared/auth/auth.guard";
 import { IUseCase } from "@/shared/interfaces/UseCase.interface";
 
-import { ForgotPasswordUseCase } from "../../application/use-cases/ForgotPassword.use-case";
-import { GetUnitsUseCase } from "../../application/use-cases/GetUnits.use-case";
-import { LoginUseCase } from "../../application/use-cases/Login.use-case";
-import { ResetPasswordUseCase } from "../../application/use-cases/ResetPassword.use-case";
-import { SetActiveUnitUseCase } from "../../application/use-cases/SetActiveUnit.use-case";
+import { Request, Response } from "express";
 
-import type { IUserRepository } from "@/modules/users/domain/repositories/UserRepository.interface";
-import type { Response, Request } from "express";
 @ApiTags("auth")
 @Controller("auth")
 export class AuthController {
   constructor(
-    @Inject(LoginUseCase)
-    private readonly loginUseCase: IUseCase<LoginInput, LoginOutput>,
-    @Inject(ForgotPasswordUseCase)
-    private readonly forgotPasswordUseCase: IUseCase<ForgotPasswordRequestDto, void>,
-    @Inject(ResetPasswordUseCase)
-    private readonly resetPasswordUseCase: IUseCase<ResetPasswordInput, ResetPasswordOutput>,
-    @Inject(GetUnitsUseCase)
-    private readonly getUnitsUseCase: IUseCase<GetUnitsInput, GetUnitsOutput>,
-    @Inject(SetActiveUnitUseCase)
-    private readonly setActiveUnitUseCase: IUseCase<SetActiveUnitInput, SetActiveUnitOutput>,
-    @Inject(USER_REPOSITORY)
-    private readonly userRepository: IUserRepository,
+    @Inject(LOGIN_USE_CASE) private readonly loginUseCase: IUseCase<LoginInput, LoginOutput>,
+    @Inject(FORGOT_PASSWORD_USE_CASE) private readonly forgotPasswordUseCase: IUseCase<ForgotPasswordRequestDto, void>,
+    @Inject(RESET_PASSWORD_USE_CASE) private readonly resetPasswordUseCase: IUseCase<ResetPasswordInput, ResetPasswordOutput>,
+    @Inject(GET_UNIT_USE_CASE) private readonly getUnitsUseCase: IUseCase<GetUnitsInput, GetUnitsOutput>,
+    @Inject(SET_ACTIVE_UNIT_USE_CASE) private readonly setActiveUnitUseCase: IUseCase<SetActiveUnitInput, SetActiveUnitOutput>,
   ) {}
 
   @Post("login")
@@ -100,22 +90,6 @@ export class AuthController {
       throw new UnauthorizedException({ code: "INVALID_REFRESH_TOKEN", message: "Refresh token ausente" });
     }
     return { message: "Token renovado com sucesso" };
-  }
-
-  @Get("me")
-  @UseGuards(AuthGuard)
-  @ApiOperation({ summary: "Obter dados do usuário autenticado" })
-  @ApiResponse({ status: 200, description: "Dados retornados com sucesso", type: MeResponseDoc })
-  async me(@Req() request: AuthenticatedRequest): Promise<{ user: { id: string; name: string; role: string; units: string[] } }> {
-    const userId = request.user?.sub;
-    if (!userId) {
-      throw new UnauthorizedException({ code: "UNAUTHORIZED", message: "Não autorizado" });
-    }
-    const user = await this.userRepository.findById(userId);
-    if (!user) {
-      throw new UnauthorizedException({ code: "USER_NOT_FOUND", message: "Usuário não encontrado" });
-    }
-    return { user: { id: user.getId, name: user.getName, role: user.getRole, units: user.getUnits } };
   }
 
   @Get("units")

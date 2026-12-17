@@ -11,7 +11,9 @@ describe("TypeOrmPasswordResetRepository", () => {
   beforeEach(() => {
     mockRepository = { save: vi.fn(), findOne: vi.fn(), delete: vi.fn() } as any;
 
-    repository = new TypeOrmPasswordResetRepository(mockRepository);
+    const mockDataSource = { getRepository: vi.fn().mockReturnValue(mockRepository) } as any;
+
+    repository = new TypeOrmPasswordResetRepository(mockDataSource);
   });
 
   it("deve salvar um token", async () => {

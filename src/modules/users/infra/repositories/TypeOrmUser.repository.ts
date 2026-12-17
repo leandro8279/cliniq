@@ -1,17 +1,16 @@
-import { Injectable } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
-import { User } from "../../domain/entities/User.entity";
-import { IUserRepository } from "../../domain/repositories/UserRepository.interface";
-import { UserEntity } from "../entities/User.entity";
-import { UserMapper } from "../mappers/User.mapper";
+import { User } from "@/modules/users/domain/entities/User.entity";
+import { IUserRepository } from "@/modules/users/domain/repositories/UserRepository.interface";
+import { UserEntity } from "@/modules/users/infra/entities/User.entity";
+import { UserMapper } from "@/modules/users/infra/mappers/User.mapper";
 
-@Injectable()
+import { DataSource, Repository } from "typeorm";
+
 export class TypeOrmUserRepository implements IUserRepository {
-  constructor(
-    @InjectRepository(UserEntity)
-    private readonly repository: Repository<UserEntity>,
-  ) {}
+  private readonly repository: Repository<UserEntity>;
+
+  constructor(dataSource: DataSource) {
+    this.repository = dataSource.getRepository(UserEntity);
+  }
 
   async findByEmail(email: string): Promise<User | null> {
     const userEntity = await this.repository.findOne({ where: { email } });
