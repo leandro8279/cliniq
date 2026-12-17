@@ -135,7 +135,7 @@ export class AuthController {
     if (!userId) {
       throw new UnauthorizedException({ code: "UNAUTHORIZED", message: "Não autorizado" });
     }
-    const result = await this.setActiveUnitUseCase.execute(userId, dto.unitId);
+    const result = await this.setActiveUnitUseCase.execute({ userId, unitId: dto.unitId });
 
     const accessMaxAge = 15 * 60 * 1000; // 15 minutos
     response.cookie("access_token", result.accessToken, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", maxAge: accessMaxAge, path: "/" });

@@ -56,13 +56,13 @@ describe("SetActiveUnitUseCase", () => {
     const user = User.create({ name: "João Silva", email: "joao@example.com", password: "hash", role: "admin", clinicId: "clinic-1", unitId: "unit-1", units: ["unit-1", "unit-2"] });
     await userRepository.save(user);
 
-    const result = await useCase.execute(user.getId, "unit-2");
+    const result = await useCase.execute({ userId: user.getId, unitId: "unit-2" });
 
     expect(result.accessToken).toBe(`access-token-${user.getId}-unit-2`);
   });
 
   it("deve lançar UnauthorizedException se o usuário não for encontrado", async () => {
-    await expect(useCase.execute("non-existent-id", "unit-1")).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(useCase.execute({ userId: "non-existent-id", unitId: "unit-1" })).rejects.toBeInstanceOf(UnauthorizedException);
   });
 
   it("deve lançar HttpException se o usuário não pertencer à unidade", async () => {
@@ -71,7 +71,7 @@ describe("SetActiveUnitUseCase", () => {
 
     let error: HttpException | undefined;
     try {
-      await useCase.execute(user.getId, "unit-2");
+      await useCase.execute({ userId: user.getId, unitId: "unit-2" });
     } catch (e) {
       if (e instanceof HttpException) {
         error = e;
